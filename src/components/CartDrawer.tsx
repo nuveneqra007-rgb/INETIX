@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   MessageCircle,
@@ -19,6 +19,7 @@ import {
   WHATSAPP_PHONE,
   formatDop,
 } from '../utils/format';
+import { useAnimatedNumber } from '../utils/motion';
 import { ProductVisual } from './ProductVisual';
 
 interface CartDrawerProps {
@@ -69,6 +70,8 @@ export function CartDrawer({
   const [couponInput, setCouponInput] = useState('');
   const [couponApplied, setCouponApplied] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
+  const [removingKeys, setRemovingKeys] = useState<Record<string, boolean>>({});
+  const [shipFlashKey, setShipFlashKey] = useState(0);
   const [confirmedOrder, setConfirmedOrder] = useState<{
     orderNumber: string;
     totalDop: number;
@@ -153,6 +156,29 @@ export function CartDrawer({
       shippingProgress,
     };
   }, [items, couponApplied]);
+
+  const animFinalTotal = useAnimatedNumber(summary.finalTotalDop, 220);
+
+  // Flash shipping bar once when crossing 100%
+  const prevShipQualifiedRef = useRef(summary.qualifiesFreeShipping);
+  useEffect(() => {
+    if (items.length > 0 && summary.qualifiesFreeShipping && !prevShipQualifiedRef.current) {
+      setShipFlashKey((k) => k + 1);
+    }
+    prevShipQualifiedRef.current = summary.qualifiesFreeShipping;
+  }, [summary.qualifiesFreeShipping, items.length]);
+
+  const handleSmoothRemove = (key: string) => {
+    setRemovingKeys((prev) => ({ ...prev, [key]: true }));
+    window.setTimeout(() => {
+      onRemoveItem(key);
+      setRemovingKeys((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }, 210);
+  };
 
   const handleApplyCoupon = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -258,7 +284,13 @@ export function CartDrawer({
         return { product, variant };
       })
       .slice(0, 2);
-  }, [items, upsellProducts, summary.qualifiesFreeShipping, summary.remainingForFreeShipping, summary.stackRate]);
+  }, [
+    items,
+    upsellProducts,
+    summary.qualifiesFreeShipping,
+    summary.remainingForFreeShipping,
+    summary.stackRate,
+  ]);
 
   if (!rendered) return null;
 
@@ -309,8 +341,15 @@ export function CartDrawer({
 
         {/* Free Shipping + Combo Progress Bar */}
         {items.length > 0 && checkoutMode !== 'confirmed' && (
-          <div className="border-b border-[#DFE2E8] bg-[#14171F] px-5 py-3.5 text-[#F4F5F7] sm:px-6">
-            <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="relative overflow-hidden border-b border-[#DFE2E8] bg-[#14171F] px-5 py-3.5 text-[#F4F5F7] sm:px-6">
+            {shipFlashKey > 0 && (
+              <div
+                key={shipFlashKey}
+                aria-hidden="true"
+                className="kx-volt-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#C8FF00]/35 to-transparent"
+              />
+            )}
+            <div className="relative z-10 flex items-center justify-between gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 font-semibold">
                 <Truck className="h-3.5 w-3.5 text-[#C8FF00]" aria-hidden="true" />
                 {summary.qualifiesFreeShipping ? (
@@ -335,7 +374,7 @@ export function CartDrawer({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label="Progreso hacia envío gratis desde RD$3,500"
-              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+              className="relative z-10 mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
             >
               <div
                 style={{ width: `${summary.shippingProgress}%` }}
@@ -355,9 +394,7 @@ export function CartDrawer({
                   <p className="font-mono text-xs font-bold tabular-nums text-[#FF441F]">
                     ORDEN {confirmedOrder.orderNumber}
                   </p>
-                  <h3 className="text-lg font-bold text-[#0B0D10]">
-                    Pedido registrado con éxito
-                  </h3>
+                  <h3 className="text-lg font-bold text-[#0B0D10]">Pedido registrado con éxito</h3>
                 </div>
               </div>
 
@@ -392,7 +429,7 @@ export function CartDrawer({
                   href={confirmedOrder.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C8FF00] px-5 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-colors hover:bg-[#D8FF42]"
+                  className="kx-sheen flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C8FF00] px-5 font-mono text-xs font-bold text-[#0B0D10] uppercase hover:bg-[#D8FF42]"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Confirmar despacho por WhatsApp</span>
@@ -543,8 +580,14 @@ export function CartDrawer({
             </form>
           ) : (
             <ul className="divide-y divide-[#ECEDF1]">
-              {items.map((item) => (
-                <li key={item.key} className="flex gap-4 py-4 first:pt-0">
+              {items.map((item, idx) => (
+                <li
+                  key={item.key}
+                  style={{ ['--kx-stagger' as string]: `${Math.min(idx, 6) * 35}ms` }}
+                  className={`kx-row-enter flex max-h-[160px] gap-4 py-4 first:pt-0 ${
+                    removingKeys[item.key] ? 'kx-row-exit' : ''
+                  }`}
+                >
                   <ProductVisual
                     src={item.image}
                     alt={item.name}
@@ -556,9 +599,7 @@ export function CartDrawer({
                   <div className="flex flex-1 flex-col justify-between">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-bold leading-snug text-[#0B0D10]">
-                          {item.name}
-                        </p>
+                        <p className="text-sm font-bold leading-snug text-[#0B0D10]">{item.name}</p>
                         <p className="mt-0.5 font-mono text-xs tabular-nums text-[#555B66]">
                           {item.sizeLabel} · {item.flavor}
                         </p>
@@ -571,9 +612,9 @@ export function CartDrawer({
                       </div>
                       <button
                         type="button"
-                        onClick={() => onRemoveItem(item.key)}
+                        onClick={() => handleSmoothRemove(item.key)}
                         aria-label={`Eliminar ${item.name}`}
-                        className="p-1 text-[#8D94A2] transition-colors hover:text-[#0B0D10]"
+                        className="p-1 text-[#8D94A2] transition-colors hover:text-[#FF441F]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -583,20 +624,27 @@ export function CartDrawer({
                       <div className="inline-flex items-center rounded-full border border-[#DFE2E8]">
                         <button
                           type="button"
-                          onClick={() => onUpdateQuantity(item.key, -1)}
+                          onClick={() =>
+                            item.quantity === 1
+                              ? handleSmoothRemove(item.key)
+                              : onUpdateQuantity(item.key, -1)
+                          }
                           aria-label={`Disminuir cantidad de ${item.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center text-[#0B0D10] hover:bg-[#F1F2F4]"
+                          className="inline-flex h-8 w-8 items-center justify-center text-[#0B0D10] transition-colors hover:bg-[#F1F2F4] active:scale-[0.9]"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="w-8 text-center font-mono text-xs font-bold tabular-nums text-[#0B0D10]">
+                        <span
+                          key={item.quantity}
+                          className="kx-pop w-8 text-center font-mono text-xs font-bold tabular-nums text-[#0B0D10]"
+                        >
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => onUpdateQuantity(item.key, 1)}
                           aria-label={`Aumentar cantidad de ${item.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center text-[#0B0D10] hover:bg-[#F1F2F4]"
+                          className="inline-flex h-8 w-8 items-center justify-center text-[#0B0D10] transition-colors hover:bg-[#F1F2F4] active:scale-[0.9]"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -636,13 +684,13 @@ export function CartDrawer({
                 />
                 <button
                   type="submit"
-                  className="h-9 rounded-full bg-[#0B0D10] px-4 font-mono text-xs font-bold text-[#C8FF00] uppercase transition-colors hover:bg-[#1E222B] active:scale-[0.97]"
+                  className="h-9 rounded-full bg-[#0B0D10] px-4 font-mono text-xs font-bold text-[#C8FF00] uppercase transition-colors hover:bg-[#1E222B] active:scale-[0.96]"
                 >
                   Aplicar
                 </button>
               </div>
               {couponApplied && (
-                <p className="mt-1.5 font-mono text-[11px] font-bold text-[#FF441F]">
+                <p className="kx-fade-in mt-1.5 font-mono text-[11px] font-bold text-[#FF441F]">
                   Cupón KINETIX10 activo (−10% aplicado).
                 </p>
               )}
@@ -687,7 +735,7 @@ export function CartDrawer({
                       onClick={() =>
                         onAddUpsell(product, variant, product.flavors[0] ?? 'Sin Sabor')
                       }
-                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#C8FF00] px-3 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-colors hover:bg-[#D8FF42] active:scale-[0.96]"
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#C8FF00] px-3 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-colors hover:bg-[#D8FF42] active:scale-[0.95]"
                     >
                       <Plus className="h-3 w-3" aria-hidden="true" />
                       Sumar
@@ -710,17 +758,13 @@ export function CartDrawer({
               {summary.stackDiscountDop > 0 && (
                 <div className="flex justify-between font-bold text-[#FF441F]">
                   <dt>Descuento Combo (−{Math.round(summary.stackRate * 100)}%)</dt>
-                  <dd className="font-mono tabular-nums">
-                    −{formatDop(summary.stackDiscountDop)}
-                  </dd>
+                  <dd className="font-mono tabular-nums">−{formatDop(summary.stackDiscountDop)}</dd>
                 </div>
               )}
               {summary.couponDiscountDop > 0 && (
                 <div className="flex justify-between font-bold text-[#FF441F]">
                   <dt>Cupón KINETIX10 (−10%)</dt>
-                  <dd className="font-mono tabular-nums">
-                    −{formatDop(summary.couponDiscountDop)}
-                  </dd>
+                  <dd className="font-mono tabular-nums">−{formatDop(summary.couponDiscountDop)}</dd>
                 </div>
               )}
               <div className="flex justify-between text-[#555B66]">
@@ -732,7 +776,7 @@ export function CartDrawer({
               <div className="flex items-baseline justify-between border-t border-[#DFE2E8] pt-2.5">
                 <dt className="font-bold text-[#0B0D10]">Total a pagar</dt>
                 <dd className="font-mono text-xl font-bold tabular-nums text-[#0B0D10]">
-                  {formatDop(summary.finalTotalDop)}
+                  {formatDop(Math.round(animFinalTotal))}
                 </dd>
               </div>
             </dl>
@@ -760,7 +804,7 @@ export function CartDrawer({
                 href={whatsappDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C8FF00] px-4 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-all duration-150 hover:bg-[#D8FF42] active:scale-[0.98]"
+                className="kx-sheen flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C8FF00] px-4 font-mono text-xs font-bold text-[#0B0D10] uppercase hover:bg-[#D8FF42] active:scale-[0.98]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Pedir directo por WhatsApp</span>

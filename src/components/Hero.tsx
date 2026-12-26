@@ -2,7 +2,14 @@ import { ArrowRight, Check, Flame, ShieldCheck, Zap } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { Product, ProductVariant } from '../types/store';
 import { formatDop } from '../utils/format';
-import { ProductVisual } from './ProductVisual';
+import {
+  launchFlyToCart,
+  useMagnetic,
+  useParallax,
+  useSpotlight,
+  useVelocityMarquee,
+} from '../utils/motion';
+import { ProductVisual, STUDIO_IMAGE_MAP } from './ProductVisual';
 
 interface HeroProps {
   flagshipProduct: Product;
@@ -32,32 +39,47 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
   const defaultVariant = flagshipProduct.variants[0]!;
   const [justAdded, setJustAdded] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const bottleStageRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+
+  const spotlight = useSpotlight();
+  const primaryMagnetic = useMagnetic<HTMLAnchorElement>(5);
+  const parallaxRef = useParallax<HTMLDivElement>(14);
+  const { trackRef, setPaused } = useVelocityMarquee(54);
 
   if (!defaultVariant) return null;
 
   const handleQuickAdd = () => {
+    const resolvedImg = STUDIO_IMAGE_MAP[flagshipProduct.image] ?? flagshipProduct.image;
+    launchFlyToCart(bottleStageRef.current, resolvedImg);
     onAddToCart(flagshipProduct, defaultVariant, flagshipProduct.flavors[0] ?? 'Sin Sabor');
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1500);
   };
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    spotlight.onMouseMove(event);
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -ny * 7, ry: nx * 8 });
+    setTilt({ rx: -ny * 6, ry: nx * 7 });
   };
 
-  const handleMouseLeave = () => setTilt({ rx: 0, ry: 0 });
+  const handleMouseLeave = (event: React.MouseEvent<HTMLDivElement>) => {
+    spotlight.onMouseLeave(event);
+    setTilt({ rx: 0, ry: 0 });
+  };
 
   const wordDelay = (idx: number) => ({ animationDelay: `${idx * 48}ms` });
   const rise = (delay: number) => ({ animationDelay: `${delay}ms` });
 
   return (
-    <section id="inicio" className="kx-urban-grid relative overflow-hidden bg-[#0B0D10] text-[#F4F5F7]">
+    <section
+      id="inicio"
+      className="kx-urban-grid relative overflow-hidden bg-[#0B0D10] text-[#F4F5F7]"
+    >
       {/* Subtle Radial Volt Energy Glow */}
       <div
         aria-hidden="true"
@@ -124,8 +146,11 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
               style={rise(270)}
             >
               <a
+                ref={primaryMagnetic.ref}
+                onMouseMove={primaryMagnetic.onMouseMove}
+                onMouseLeave={primaryMagnetic.onMouseLeave}
                 href="#catalogo"
-                className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#C8FF00] px-7 font-mono text-xs font-bold tracking-[0.06em] whitespace-nowrap text-[#0B0D10] uppercase transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D8FF42] active:scale-[0.96]"
+                className="kx-sheen group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#C8FF00] px-7 font-mono text-xs font-bold tracking-[0.06em] whitespace-nowrap text-[#0B0D10] uppercase hover:bg-[#D8FF42] active:scale-[0.96]"
               >
                 <span>Ir al catálogo</span>
                 <ArrowRight
@@ -160,7 +185,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
             </dl>
           </div>
 
-          {/* Right Interactive 3D-Tilt Creatine Arena Card */}
+          {/* Right Interactive 3D-Tilt + Spotlight Creatine Arena Card */}
           <div className="lg:col-span-5" style={{ perspective: '1100px' }}>
             <div
               ref={cardRef}
@@ -169,7 +194,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
               style={{
                 transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
               }}
-              className="kx-settle relative overflow-hidden rounded-3xl border border-white/14 bg-gradient-to-b from-[#181C26] to-[#101319] p-6 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.85)] transition-transform duration-200 ease-out sm:p-7"
+              className="kx-settle kx-spotlight relative overflow-hidden rounded-3xl border border-white/14 bg-gradient-to-b from-[#181C26] to-[#101319] p-6 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.85)] transition-transform duration-200 ease-out sm:p-7"
             >
               {/* Spotlight ring */}
               <div
@@ -177,7 +202,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
                 className="pointer-events-none absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C8FF00]/14 blur-3xl"
               />
 
-              <div className="relative flex items-center justify-between gap-2">
+              <div className="relative z-10 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF441F] px-3 py-1 font-mono text-[10.5px] font-bold tracking-[0.06em] text-white uppercase">
                   TOP #1 FUERZA
                 </span>
@@ -187,16 +212,18 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
                 </span>
               </div>
 
-              {/* Floating Bottle Cutout + Kinetic Spec Pills */}
-              <div className="relative my-5 flex items-center justify-center">
-                <div className="kx-float w-full max-w-[300px]">
-                  <ProductVisual
-                    src={flagshipProduct.image}
-                    alt="Optimum Nutrition Micronized Creatine Monohydrate"
-                    label={flagshipProduct.name}
-                    priority
-                    className="aspect-square w-full bg-transparent p-1 drop-shadow-[0_24px_32px_rgba(0,0,0,0.65)]"
-                  />
+              {/* Floating Bottle Cutout with Scroll Parallax + Kinetic Spec Pills */}
+              <div ref={bottleStageRef} className="relative z-10 my-5 flex items-center justify-center">
+                <div ref={parallaxRef} className="w-full max-w-[300px] will-change-transform">
+                  <div className="kx-float">
+                    <ProductVisual
+                      src={flagshipProduct.image}
+                      alt="Optimum Nutrition Micronized Creatine Monohydrate"
+                      label={flagshipProduct.name}
+                      priority
+                      className="aspect-square w-full bg-transparent p-1 drop-shadow-[0_24px_32px_rgba(0,0,0,0.65)]"
+                    />
+                  </div>
                 </div>
 
                 <span className="pointer-events-none absolute top-3 left-0 rounded-lg border border-white/12 bg-[#0B0D10]/85 px-2.5 py-1 font-mono text-[10px] font-bold text-[#F4F5F7] backdrop-blur-xs">
@@ -208,7 +235,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
               </div>
 
               {/* Bottom Quick-Buy Dock */}
-              <div className="relative flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0B0D10]/90 p-3.5">
+              <div className="relative z-10 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0B0D10]/90 p-3.5">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-[#F4F5F7]">
                     ON Micronized Creatine
@@ -221,7 +248,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
                 <button
                   type="button"
                   onClick={handleQuickAdd}
-                  className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 font-mono text-xs font-bold uppercase transition-[background-color,transform] duration-150 active:scale-[0.95] ${
+                  className={`kx-sheen inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 font-mono text-xs font-bold uppercase active:scale-[0.95] ${
                     justAdded
                       ? 'bg-[#F4F5F7] text-[#0B0D10]'
                       : 'bg-[#C8FF00] text-[#0B0D10] hover:bg-[#D8FF42]'
@@ -242,9 +269,13 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
         </div>
       </div>
 
-      {/* Continuous 60fps Urban Multi-Brand & Combo Ticker */}
-      <div className="kx-marquee-wrap overflow-hidden border-y border-white/10 bg-[#12151C] py-3">
-        <div className="kx-marquee-track items-center">
+      {/* Scroll-Velocity Reactive Multi-Brand Ticker (60fps GPU rAF) */}
+      <div
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        className="overflow-hidden border-y border-white/10 bg-[#12151C] py-3"
+      >
+        <div ref={trackRef} className="flex w-max items-center will-change-transform">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex shrink-0 items-center">
               {MARQUEE_ITEMS.map((label) => (

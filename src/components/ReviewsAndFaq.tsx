@@ -24,7 +24,7 @@ export function ReviewsAndFaq({ faqItems }: ReviewsAndFaqProps) {
           {RD_LOGISTICS_ZONES.map((item) => (
             <div
               key={item.zone}
-              className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#151820] px-4 py-3.5"
+              className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#151820] px-4 py-3.5 transition-colors duration-150 hover:border-[#C8FF00]/40"
             >
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C8FF00]" aria-hidden="true" />
               <div>
@@ -35,12 +35,15 @@ export function ReviewsAndFaq({ faqItems }: ReviewsAndFaqProps) {
           ))}
         </div>
 
-        {/* Clean Practical Shopping FAQ */}
+        {/* Clean Practical Shopping FAQ (zero // comment slashes) */}
         <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#FF441F] uppercase">
-              // 04 · ENVÍOS &amp; DUDAS RÁPIDAS
-            </p>
+            <div className="inline-flex items-center gap-2">
+              <span className="h-[3px] w-4 rounded-full bg-[#FF441F]" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#555B66] uppercase">
+                ENVÍOS RD &amp; DUDAS
+              </span>
+            </div>
             <h2 className="kx-display mt-1.5 text-4xl text-[#0B0D10] sm:text-5xl">
               PREGUNTAS <span className="kx-display-italic text-[#FF441F]">FRECUENTES</span>
             </h2>

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, ShoppingBag, X, Zap } from 'lucide-react';
+import { useScrollProgress } from '../utils/motion';
 
 interface NavbarProps {
   cartCount: number;
@@ -31,7 +32,14 @@ export function KxMark({
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="56" height="56" rx="12" fill={bg} stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+      <rect
+        width="56"
+        height="56"
+        rx="12"
+        fill={bg}
+        stroke="rgba(255,255,255,0.12)"
+        strokeWidth="1.5"
+      />
       <path d="M16 12H23.5V44H16V12Z" fill="#F4F5F7" />
       <path d="M35 12H44L29.5 28L25 23.2L35 12Z" fill="#C8FF00" />
       <path d="M27.5 29.5L32.8 24.5L44 44H35.2L27.5 29.5Z" fill="#F4F5F7" />
@@ -50,14 +58,22 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
     opacity: 0,
   });
   const [bumpKey, setBumpKey] = useState(0);
+  const [impactKey, setImpactKey] = useState(0);
   const previousCount = useRef(cartCount);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const scrollProgress = useScrollProgress();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onImpact = () => setImpactKey((k) => k + 1);
+    window.addEventListener('kx-bag-impact', onImpact);
+    return () => window.removeEventListener('kx-bag-impact', onImpact);
   }, []);
 
   useEffect(() => {
@@ -110,14 +126,14 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
             <Zap className="h-3 w-3 fill-current" aria-hidden="true" />
             ARMA TU COMBO: 2 PROD −10% · 3 PROD −15%
           </span>
-          <span className="hidden opacity-40 md:inline" aria-hidden="true">
-            /
+          <span className="hidden opacity-35 md:inline" aria-hidden="true">
+            ·
           </span>
           <span className="hidden whitespace-nowrap md:inline">
             ENVÍO GRATIS RD DESDE RD$3,500
           </span>
-          <span className="hidden opacity-40 lg:inline" aria-hidden="true">
-            /
+          <span className="hidden opacity-35 lg:inline" aria-hidden="true">
+            ·
           </span>
           <span className="hidden whitespace-nowrap lg:inline">
             1RA COMPRA −10%: KINETIX10
@@ -127,7 +143,7 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
 
       {/* Urban Asphalt Navbar */}
       <div
-        className={`border-b transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative border-b transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled
             ? 'border-white/12 bg-[#0B0D10]/94 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.65)] backdrop-blur-md'
             : 'border-white/10 bg-[#0B0D10]'
@@ -141,7 +157,7 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
           >
             <KxMark
               variant="dark"
-              className="h-9 w-9 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+              className="h-9 w-9 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
             />
             <span className="kx-display text-[26px] tracking-[0.08em] text-[#F4F5F7]">
               KINETIX
@@ -191,10 +207,14 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
             )}
 
             <button
+              key={impactKey}
               type="button"
+              data-kx-bag-target="navbar"
               onClick={onOpenCart}
               aria-label={`Abrir bolsa con ${cartCount} productos`}
-              className="group inline-flex h-10 items-center gap-2.5 rounded-full bg-[#C8FF00] pr-2.5 pl-4 text-xs font-bold tracking-[0.04em] text-[#0B0D10] uppercase transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D6FF38] active:scale-[0.96]"
+              className={`${
+                impactKey > 0 ? 'kx-bag-hit' : ''
+              } group inline-flex h-10 items-center gap-2.5 rounded-full bg-[#C8FF00] pr-2.5 pl-4 text-xs font-bold tracking-[0.04em] text-[#0B0D10] uppercase transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D6FF38] active:scale-[0.95]`}
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Bolsa</span>
@@ -218,6 +238,17 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
+        </div>
+
+        {/* GPU Scroll Reading Progress Hairline */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-white/[0.06]"
+        >
+          <div
+            style={{ transform: `scaleX(${scrollProgress.toFixed(4)})` }}
+            className="h-full w-full origin-left bg-[#C8FF00] will-change-transform"
+          />
         </div>
       </div>
 

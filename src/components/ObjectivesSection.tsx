@@ -55,15 +55,18 @@ export function ObjectivesSection({ onSelectGoal }: ObjectivesSectionProps) {
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#FF441F] uppercase">
-              // 01 · FILTRO RÁPIDO DE ENTRENO
-            </p>
-            <h2 className="kx-display mt-1 text-4xl text-[#0B0D10] sm:text-5xl">
+            <div className="inline-flex items-center gap-2">
+              <span className="h-[3px] w-4 rounded-full bg-[#FF441F]" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#555B66] uppercase">
+                POR OBJETIVO
+              </span>
+            </div>
+            <h2 className="kx-display mt-1.5 text-4xl text-[#0B0D10] sm:text-5xl">
               ELIGE SEGÚN LO QUE ENTRENAS HOY
             </h2>
           </div>
           <p className="font-mono text-xs font-medium text-[#555B66]">
-            Toca una categoría para filtrar el catálogo ↓
+            Toca una meta para filtrar el catálogo ↓
           </p>
         </div>
 
@@ -79,7 +82,7 @@ export function ObjectivesSection({ onSelectGoal }: ObjectivesSectionProps) {
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F4F5F7] p-4">
                   <span
                     aria-hidden="true"
-                    className="kx-display pointer-events-none absolute top-2.5 left-3 text-4xl text-[#0B0D10]/[0.08] transition-colors duration-200 group-hover:text-[#0B0D10]/20"
+                    className="kx-display pointer-events-none absolute top-2.5 left-3 text-4xl text-[#0B0D10]/[0.07] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#0B0D10]/20"
                   >
                     {item.num}
                   </span>
@@ -88,7 +91,7 @@ export function ObjectivesSection({ onSelectGoal }: ObjectivesSectionProps) {
                     alt={item.title}
                     label={item.tag}
                     className="h-full w-full bg-transparent"
-                    imageClassName="group-hover:scale-[1.09] group-hover:-translate-y-1"
+                    imageClassName="group-hover:scale-[1.1] group-hover:-translate-y-1.5"
                   />
                 </div>
 
@@ -98,7 +101,7 @@ export function ObjectivesSection({ onSelectGoal }: ObjectivesSectionProps) {
                       <span className="inline-flex rounded bg-[#0B0D10] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-[#C8FF00] uppercase">
                         {item.tag}
                       </span>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F1F2F4] text-[#0B0D10] transition-colors duration-150 group-hover:bg-[#C8FF00]">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F1F2F4] text-[#0B0D10] transition-all duration-150 group-hover:rotate-12 group-hover:bg-[#C8FF00]">
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </div>

@@ -11,6 +11,7 @@ import { StackBuilder } from './components/StackBuilder';
 import { FAQ_ITEMS, PRODUCTS } from './data/products';
 import type { CartItem, CatalogFilter, Product, ProductVariant } from './types/store';
 import { formatDop } from './utils/format';
+import { useAnimatedNumber } from './utils/motion';
 
 const CART_STORAGE_KEY = 'kinetix_cart_v3';
 
@@ -38,6 +39,7 @@ export default function App() {
   const [cartItems, setCartItems] = useState<CartItem[]>(loadInitialCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('Todos');
+  const [dockHitKey, setDockHitKey] = useState(0);
 
   useEffect(() => {
     try {
@@ -46,6 +48,12 @@ export default function App() {
       // Ignore storage quota errors in restricted frames
     }
   }, [cartItems]);
+
+  useEffect(() => {
+    const onImpact = () => setDockHitKey((k) => k + 1);
+    window.addEventListener('kx-bag-impact', onImpact);
+    return () => window.removeEventListener('kx-bag-impact', onImpact);
+  }, []);
 
   const flagshipCreatine = useMemo(
     () => PRODUCTS.find((product) => product.isFlagship) ?? PRODUCTS[0]!,
@@ -68,6 +76,8 @@ export default function App() {
     const totalAfterDiscount = subtotal - Math.round((subtotal * discountPct) / 100);
     return { totalUnits, distinctProducts, discountPct, totalAfterDiscount };
   }, [cartItems]);
+
+  const animDockTotal = useAnimatedNumber(comboStats.totalAfterDiscount, 220);
 
   const upsertCartItems = (
     entries: {
@@ -173,10 +183,7 @@ export default function App() {
       />
 
       <main>
-        <Hero
-          flagshipProduct={flagshipCreatine}
-          onAddToCart={handleAddSingleProduct}
-        />
+        <Hero flagshipProduct={flagshipCreatine} onAddToCart={handleAddSingleProduct} />
 
         <ObjectivesSection onSelectGoal={handleSelectObjective} />
 
@@ -189,23 +196,24 @@ export default function App() {
           onAddToCart={handleAddSingleProduct}
         />
 
-        <StackBuilder
-          products={PRODUCTS}
-          onAddStackToCart={handleAddStackBundle}
-        />
+        <StackBuilder products={PRODUCTS} onAddStackToCart={handleAddStackBundle} />
 
         <ReviewsAndFaq faqItems={FAQ_ITEMS} />
       </main>
 
       <Footer />
 
-      {/* Live Floating Urban Combo Dock (appears as soon as shopper adds 1+ product) */}
+      {/* Live Floating Urban Combo Dock (receives Fly-to-Cart impact + animated total) */}
       {comboStats.totalUnits > 0 && !isCartOpen && (
         <div className="kx-scale-in pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
           <button
+            key={dockHitKey}
             type="button"
+            data-kx-bag-target="dock"
             onClick={() => setIsCartOpen(true)}
-            className="pointer-events-auto flex items-center gap-3 rounded-full border border-[#C8FF00]/40 bg-[#0B0D10]/95 py-2.5 pr-3 pl-4 text-[#F4F5F7] shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+            className={`${
+              dockHitKey > 0 ? 'kx-bag-hit' : ''
+            } pointer-events-auto flex items-center gap-3 rounded-full border border-[#C8FF00]/45 bg-[#0B0D10]/95 py-2.5 pr-3 pl-4 text-[#F4F5F7] shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]`}
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C8FF00] text-[#0B0D10]">
               {comboStats.discountPct >= 15 ? (
@@ -218,10 +226,10 @@ export default function App() {
               <p className="font-mono text-[10.5px] font-bold tracking-[0.06em] text-[#C8FF00] uppercase">
                 {comboStats.discountPct === 0 && 'SUMA 1 MÁS PARA COMBO −10%'}
                 {comboStats.discountPct === 10 && 'COMBO −10% ACTIVO · SUMA 1 MÁS PARA −15%'}
-                {comboStats.discountPct >= 15 && '🔥 COMBO MÁXIMO −15% ACTIVO'}
+                {comboStats.discountPct >= 15 && 'COMBO MÁXIMO −15% ACTIVO'}
               </p>
               <p className="font-mono text-xs font-bold tabular-nums text-[#F4F5F7]">
-                {comboStats.totalUnits} prod · {formatDop(comboStats.totalAfterDiscount)}
+                {comboStats.totalUnits} prod · {formatDop(Math.round(animDockTotal))}
               </p>
             </div>
             <span className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-full bg-[#C8FF00] px-3.5 font-mono text-[11px] font-bold text-[#0B0D10] uppercase">
