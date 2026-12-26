@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Menu, ShoppingBag, X, Zap } from 'lucide-react';
 
 interface NavbarProps {
   cartCount: number;
+  comboTierDiscount: number;
   onOpenCart: () => void;
 }
 
@@ -10,10 +11,10 @@ const NAV_LINKS = [
   { href: '#objetivos', label: 'Objetivos' },
   { href: '#catalogo', label: 'Catálogo' },
   { href: '#stack', label: 'Combos −15%' },
-  { href: '#faq', label: 'Envíos & FAQ' },
+  { href: '#faq', label: 'Envíos RD' },
 ] as const;
 
-/** Logo A — Corte Cinético K (Paleta 01: Carbón #161513 + Caliza #F5F2EB + Cobre Oxidado #B85A34) */
+/** Logo A — Corte Cinético K en edición Street Performance (Asphalt #0B0D10 + Stark White + Kinetic Volt #C8FF00) */
 export function KxMark({
   className = '',
   variant = 'dark',
@@ -21,8 +22,7 @@ export function KxMark({
   className?: string;
   variant?: 'dark' | 'light';
 }) {
-  const bg = variant === 'dark' ? '#161513' : '#F5F2EB';
-  const ink = variant === 'dark' ? '#F5F2EB' : '#161513';
+  const bg = variant === 'dark' ? '#171A21' : '#0B0D10';
   return (
     <svg
       viewBox="0 0 56 56"
@@ -31,15 +31,15 @@ export function KxMark({
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="56" height="56" rx="12" fill={bg} />
-      <path d="M16 12H23.5V44H16V12Z" fill={ink} />
-      <path d="M35 12H44L29.5 28L25 23.2L35 12Z" fill="#B85A34" />
-      <path d="M27.5 29.5L32.8 24.5L44 44H35.2L27.5 29.5Z" fill={ink} />
+      <rect width="56" height="56" rx="12" fill={bg} stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+      <path d="M16 12H23.5V44H16V12Z" fill="#F4F5F7" />
+      <path d="M35 12H44L29.5 28L25 23.2L35 12Z" fill="#C8FF00" />
+      <path d="M27.5 29.5L32.8 24.5L44 44H35.2L27.5 29.5Z" fill="#F4F5F7" />
     </svg>
   );
 }
 
-export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
+export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string>('');
@@ -54,36 +54,39 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 10);
-      if (window.scrollY < 260) setActiveHref('');
-    };
+    const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const sections = NAV_LINKS.map((link) => document.querySelector(link.href)).filter(
-      (node): node is Element => node !== null
-    );
+    const ids = NAV_LINKS.map((link) => link.href.slice(1));
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting && window.scrollY >= 260) {
-            setActiveHref(`#${entry.target.id}`);
-          }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          setActiveHref(`#${visible[0].target.id}`);
         }
       },
-      { rootMargin: '-32% 0px -56% 0px' }
+      { rootMargin: '-28% 0px -55% 0px', threshold: [0, 0.2, 0.5] }
     );
-    sections.forEach((section) => observer.observe(section));
+
+    elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (cartCount > previousCount.current) setBumpKey((key) => key + 1);
+    if (cartCount > previousCount.current) {
+      setBumpKey((k) => k + 1);
+    }
     previousCount.current = cartCount;
   }, [cartCount]);
 
@@ -100,41 +103,47 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40">
-      {/* Utility Trust Bar (One Nutrition + MFM Store RD) */}
-      <div className="bg-[#161513] text-[#F5F2EB]">
-        <div className="mx-auto flex h-9 max-w-[1280px] items-center justify-center gap-x-6 px-4 font-mono text-[10.5px] tracking-[0.08em] uppercase sm:px-6 lg:px-8">
-          <span className="whitespace-nowrap">Envío gratis en RD desde RD$3,500</span>
-          <span className="hidden text-[#B85A34] md:inline" aria-hidden="true">
-            ·
+      {/* High-Impact Volt Utility Bar */}
+      <div className="bg-[#C8FF00] text-[#0B0D10]">
+        <div className="mx-auto flex h-8 max-w-[1280px] items-center justify-center gap-x-5 px-4 font-mono text-[10.5px] font-bold tracking-[0.08em] uppercase sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Zap className="h-3 w-3 fill-current" aria-hidden="true" />
+            ARMA TU COMBO: 2 PROD −10% · 3 PROD −15%
           </span>
-          <span className="hidden whitespace-nowrap text-[#E8C5B0] md:inline">
-            10% primera compra: KINETIX10
+          <span className="hidden opacity-40 md:inline" aria-hidden="true">
+            /
           </span>
-          <span className="hidden text-[#B85A34] lg:inline" aria-hidden="true">
-            ·
+          <span className="hidden whitespace-nowrap md:inline">
+            ENVÍO GRATIS RD DESDE RD$3,500
           </span>
-          <span className="hidden whitespace-nowrap text-[#A8A29E] lg:inline">
-            100% marcas originales · Pago contra entrega RD
+          <span className="hidden opacity-40 lg:inline" aria-hidden="true">
+            /
+          </span>
+          <span className="hidden whitespace-nowrap lg:inline">
+            1RA COMPRA −10%: KINETIX10
           </span>
         </div>
       </div>
 
-      {/* Main Limestone Editorial Navbar */}
+      {/* Urban Asphalt Navbar */}
       <div
         className={`border-b transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled
-            ? 'border-[#DDD7CB] bg-[#F5F2EB]/94 shadow-[0_10px_28px_-20px_rgba(22,21,19,0.28)] backdrop-blur-md'
-            : 'border-[#E4DFD4] bg-[#F5F2EB]'
+            ? 'border-white/12 bg-[#0B0D10]/94 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.65)] backdrop-blur-md'
+            : 'border-white/10 bg-[#0B0D10]'
         }`}
       >
-        <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           <a
             href="#inicio"
-            className="group inline-flex shrink-0 items-center gap-3 text-[#161513]"
-            aria-label="KINETIX — inicio"
+            className="group inline-flex items-center gap-2.5 text-[#F4F5F7]"
+            aria-label="KINETIX — Inicio"
           >
-            <KxMark className="h-9 w-9 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] group-active:scale-95" />
-            <span className="text-[18px] font-bold tracking-[0.2em] whitespace-nowrap">
+            <KxMark
+              variant="dark"
+              className="h-9 w-9 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+            />
+            <span className="kx-display text-[26px] tracking-[0.08em] text-[#F4F5F7]">
               KINETIX
             </span>
           </a>
@@ -142,7 +151,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
           <nav
             aria-label="Navegación principal"
             onMouseLeave={() => setHoveredHref(null)}
-            className="relative hidden items-center rounded-full border border-[#E4DFD4] bg-[#EFECE3]/85 p-1 text-[13px] font-medium md:flex"
+            className="relative hidden items-center rounded-full border border-white/10 bg-[#151820] p-1 lg:flex"
           >
             <span
               aria-hidden="true"
@@ -151,10 +160,10 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                 width: `${pillStyle.width}px`,
                 opacity: pillStyle.opacity,
               }}
-              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#FFFFFF] shadow-[0_1px_3px_rgba(22,21,19,0.08)] transition-[transform,width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#C8FF00] transition-[transform,width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
             />
             {NAV_LINKS.map((link) => {
-              const active = activeHref === link.href;
+              const isCurrent = targetHref === link.href;
               return (
                 <a
                   key={link.href}
@@ -163,9 +172,9 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                   }}
                   href={link.href}
                   onMouseEnter={() => setHoveredHref(link.href)}
-                  aria-current={active ? 'true' : undefined}
-                  className={`relative z-10 whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors duration-150 ${
-                    active || hoveredHref === link.href ? 'text-[#161513]' : 'text-[#57534E]'
+                  onFocus={() => setHoveredHref(link.href)}
+                  className={`relative z-10 rounded-full px-4 py-1.5 font-mono text-[11.5px] font-semibold tracking-[0.05em] uppercase transition-colors duration-150 ${
+                    isCurrent ? 'text-[#0B0D10]' : 'text-[#A6ACB8] hover:text-[#F4F5F7]'
                   }`}
                 >
                   {link.label}
@@ -174,22 +183,26 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            {comboTierDiscount > 0 && (
+              <span className="kx-scale-in hidden items-center gap-1 rounded-full border border-[#C8FF00]/40 bg-[#C8FF00]/12 px-3 py-1 font-mono text-[11px] font-bold text-[#C8FF00] sm:inline-flex">
+                COMBO −{comboTierDiscount}% ACTIVO
+              </span>
+            )}
+
             <button
               type="button"
               onClick={onOpenCart}
-              aria-label={`Abrir bolsa (${cartCount} productos)`}
-              className="group inline-flex h-10 items-center gap-2.5 rounded-full bg-[#161513] pr-3.5 pl-4 text-[13px] font-medium text-[#F5F2EB] whitespace-nowrap transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#B85A34] active:scale-[0.97]"
+              aria-label={`Abrir bolsa con ${cartCount} productos`}
+              className="group inline-flex h-10 items-center gap-2.5 rounded-full bg-[#C8FF00] pr-2.5 pl-4 text-xs font-bold tracking-[0.04em] text-[#0B0D10] uppercase transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D6FF38] active:scale-[0.96]"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Bolsa</span>
               <span
                 key={bumpKey}
-                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold tabular-nums ${
-                  cartCount > 0
-                    ? 'bg-[#B85A34] text-[#FFFFFF] group-hover:bg-[#161513]'
-                    : 'bg-white/15 text-[#F5F2EB]'
-                } ${bumpKey > 0 ? 'kx-pop' : ''}`}
+                className={`${
+                  bumpKey > 0 ? 'kx-pop' : ''
+                } inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0B0D10] px-1.5 font-mono text-[11px] font-bold tabular-nums text-[#C8FF00]`}
               >
                 {cartCount}
               </span>
@@ -198,36 +211,37 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DDD7CB] bg-[#FFFFFF] text-[#161513] transition-transform duration-150 active:scale-95 md:hidden"
+              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#151820] text-[#F4F5F7] transition-transform duration-150 active:scale-[0.95] lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
+      </div>
 
-        <div className="kx-collapse md:hidden" data-open={mobileMenuOpen}>
-          <div>
-            <nav
-              aria-label="Navegación móvil"
-              className="border-t border-[#E4DFD4] bg-[#F5F2EB] px-4 py-2"
-            >
-              <div className="flex flex-col divide-y divide-[#E4DFD4]">
-                {NAV_LINKS.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between py-3.5 text-sm font-medium text-[#161513] transition-colors hover:text-[#B85A34]"
-                  >
-                    <span>{link.label}</span>
-                    <span className="font-mono text-xs text-[#78716C]">→</span>
-                  </a>
-                ))}
-              </div>
-            </nav>
-          </div>
+      {/* Smooth Mobile Menu Drawer */}
+      <div
+        className="kx-collapse border-b border-white/10 bg-[#0B0D10] lg:hidden"
+        data-open={mobileMenuOpen}
+      >
+        <div>
+          <nav
+            aria-label="Navegación móvil"
+            className="mx-auto flex max-w-[1280px] flex-col divide-y divide-white/10 px-4 py-2"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-3.5 font-mono text-xs font-semibold tracking-[0.08em] text-[#F4F5F7] uppercase transition-colors hover:text-[#C8FF00]"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
         </div>
       </div>
     </header>

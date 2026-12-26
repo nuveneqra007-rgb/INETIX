@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Plus, RefreshCw, SlidersHorizontal, X } from 'lucide-react';
-import type { CatalogFilter, Product, ProductVariant } from '../types/store';
+import { Check, Flame, Plus, RefreshCw, SlidersHorizontal, Sparkles, X, Zap } from 'lucide-react';
+import type { CartItem, CatalogFilter, Product, ProductVariant } from '../types/store';
 import { formatDop } from '../utils/format';
 import { ProductVisual } from './ProductVisual';
-import { Reveal } from './Reveal';
 
 interface CatalogSectionProps {
   products: Product[];
+  cartItems: CartItem[];
   activeFilter: CatalogFilter;
   onFilterChange: (filter: CatalogFilter) => void;
+  onOpenCart: () => void;
   onAddToCart: (
     product: Product,
     variant: ProductVariant,
@@ -32,25 +33,24 @@ interface SelectionState {
 
 export function CatalogSection({
   products,
+  cartItems,
   activeFilter,
   onFilterChange,
+  onOpenCart,
   onAddToCart,
 }: CatalogSectionProps) {
   const [isSubscription, setIsSubscription] = useState(false);
   const [selections, setSelections] = useState<Record<string, SelectionState>>(() => {
     const initial: Record<string, SelectionState> = {};
     for (const product of products) {
-      const preferred =
-        product.variants.find((v) => v.sizeLabel === '500g') ?? product.variants[0];
-      if (preferred) {
-        initial[product.id] = {
-          variantId: preferred.id,
-          flavor: product.flavors[0] ?? 'Sin Sabor',
-        };
-      }
+      initial[product.id] = {
+        variantId: product.variants[0]!.id,
+        flavor: product.flavors[0] ?? 'Sin Sabor',
+      };
     }
     return initial;
   });
+
   const [addedKey, setAddedKey] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
@@ -65,8 +65,8 @@ export function CatalogSection({
 
   useEffect(() => {
     if (!quickViewProduct) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQuickViewProduct(null);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setQuickViewProduct(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -75,7 +75,13 @@ export function CatalogSection({
   const filteredProducts =
     activeFilter === 'Todos'
       ? products
-      : products.filter((item) => item.category === activeFilter);
+      : products.filter((product) => product.category === activeFilter);
+
+  // Live Combo Synergy Calculation (ties Catalog directly to Combos!)
+  const distinctCount = new Set(cartItems.map((i) => i.productId)).size;
+  const totalUnits = cartItems.reduce((s, i) => s + i.quantity, 0);
+  const comboStep = Math.min(3, Math.max(distinctCount, cartItems.some((i) => i.fromStack) ? totalUnits : distinctCount));
+  const comboProgressPct = comboStep === 0 ? 8 : comboStep === 1 ? 36 : comboStep === 2 ? 70 : 100;
 
   const getSelection = (product: Product): { variant: ProductVariant; flavor: string } => {
     const current = selections[product.id];
@@ -88,14 +94,20 @@ export function CatalogSection({
   const updateVariant = (productId: string, variantId: string) => {
     setSelections((prev) => ({
       ...prev,
-      [productId]: { variantId, flavor: prev[productId]?.flavor ?? 'Sin Sabor' },
+      [productId]: {
+        variantId,
+        flavor: prev[productId]?.flavor ?? 'Sin Sabor',
+      },
     }));
   };
 
   const updateFlavor = (productId: string, flavor: string) => {
     setSelections((prev) => ({
       ...prev,
-      [productId]: { variantId: prev[productId]?.variantId ?? '', flavor },
+      [productId]: {
+        variantId: prev[productId]?.variantId ?? '',
+        flavor,
+      },
     }));
   };
 
@@ -110,38 +122,38 @@ export function CatalogSection({
     setAddedKey(key);
     window.setTimeout(() => {
       setAddedKey((prev) => (prev === key ? null : prev));
-    }, 1500);
+    }, 1400);
   };
 
   return (
-    <section id="catalogo" className="bg-[#FFFFFF] py-20 sm:py-24">
+    <section id="catalogo" className="bg-[#FFFFFF] py-16 sm:py-22">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        {/* Clean Distilled Header + Subscribe & Save 15% Toggle */}
-        <div className="flex flex-col gap-6 border-b border-[#EAE5DA] pb-8 lg:flex-row lg:items-end lg:justify-between">
+        {/* Urban Athletic Header + Subscribe Toggle & Sliding Filter Tabs */}
+        <div className="flex flex-col gap-6 pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#B85A34] uppercase">
-              02 / Catálogo Original · {products.length} Productos
+            <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-[#FF441F] uppercase">
+              // 02 · CATÁLOGO MULTI-MARCA ({products.length} PRODUCTOS)
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#161513] sm:text-[38px] sm:leading-[1.08]">
-              Marcas top,{' '}
-              <span className="kx-serif font-normal text-[#B85A34]">100% originales.</span>
+            <h2 className="kx-display mt-1 text-4xl text-[#0B0D10] sm:text-5xl">
+              ELIGE Y COMBINA{' '}
+              <span className="kx-display-italic text-[#FF441F]">TUS SUPLEMENTOS</span>
             </h2>
           </div>
 
           <div className="flex flex-col gap-3 lg:items-end">
-            {/* Birdman-inspired Subscribe & Save 15% Toggle */}
+            {/* Compra Única vs Mensual -15% */}
             <div
               role="group"
               aria-label="Modalidad de compra"
-              className="inline-flex items-center rounded-full border border-[#DDD7CB] bg-[#F5F2EB] p-1"
+              className="inline-flex w-fit items-center rounded-full border border-[#DFE2E8] bg-[#F1F2F4] p-1"
             >
               <button
                 type="button"
                 onClick={() => setIsSubscription(false)}
-                className={`h-8 rounded-full px-3.5 text-xs font-medium transition-all duration-150 ${
+                className={`h-8 rounded-full px-3.5 font-mono text-[11px] font-bold uppercase transition-all duration-150 ${
                   !isSubscription
-                    ? 'bg-[#FFFFFF] text-[#161513] shadow-2xs'
-                    : 'text-[#57534E] hover:text-[#161513]'
+                    ? 'bg-[#0B0D10] text-[#F4F5F7] shadow-2xs'
+                    : 'text-[#555B66] hover:text-[#0B0D10]'
                 }`}
               >
                 Compra única
@@ -149,23 +161,22 @@ export function CatalogSection({
               <button
                 type="button"
                 onClick={() => setIsSubscription(true)}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all duration-150 ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 font-mono text-[11px] font-bold uppercase transition-all duration-150 ${
                   isSubscription
-                    ? 'bg-[#161513] text-[#F5F2EB]'
-                    : 'text-[#57534E] hover:text-[#161513]'
+                    ? 'bg-[#C8FF00] text-[#0B0D10] shadow-2xs'
+                    : 'text-[#555B66] hover:text-[#0B0D10]'
                 }`}
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                <span>Mensual</span>
-                <span className="font-mono text-[11px] text-[#E07A52]">−15%</span>
+                <span>Mensual −15%</span>
               </button>
             </div>
 
-            {/* Category Sliding Pill */}
+            {/* Sliding Category Filter Track */}
             <div
               role="tablist"
-              aria-label="Filtrar productos por categoría"
-              className="kx-scroller relative inline-flex max-w-full items-center overflow-x-auto rounded-full border border-[#E4DFD4] bg-[#F5F2EB] p-1"
+              aria-label="Filtrar catálogo por categoría"
+              className="kx-scroller relative inline-flex max-w-full items-center overflow-x-auto rounded-full border border-[#DFE2E8] bg-[#F1F2F4] p-1"
             >
               <span
                 aria-hidden="true"
@@ -173,25 +184,25 @@ export function CatalogSection({
                   transform: `translateX(${tabPill.left}px)`,
                   width: `${tabPill.width}px`,
                 }}
-                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#161513] transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#0B0D10] transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
-              {FILTERS.map((category) => {
-                const isActive = activeFilter === category;
+              {FILTERS.map((filter) => {
+                const active = activeFilter === filter;
                 return (
                   <button
-                    key={category}
+                    key={filter}
                     ref={(el) => {
-                      tabRefs.current[category] = el;
+                      tabRefs.current[filter] = el;
                     }}
                     type="button"
                     role="tab"
-                    aria-selected={isActive}
-                    onClick={() => onFilterChange(category)}
-                    className={`relative z-10 h-8 shrink-0 rounded-full px-3.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
-                      isActive ? 'text-[#F5F2EB]' : 'text-[#57534E] hover:text-[#161513]'
+                    aria-selected={active}
+                    onClick={() => onFilterChange(filter)}
+                    className={`relative z-10 h-8 shrink-0 rounded-full px-4 font-mono text-xs font-bold whitespace-nowrap uppercase transition-colors duration-150 ${
+                      active ? 'text-[#C8FF00]' : 'text-[#555B66] hover:text-[#0B0D10]'
                     }`}
                   >
-                    {category}
+                    {filter}
                   </button>
                 );
               })}
@@ -199,288 +210,381 @@ export function CatalogSection({
           </div>
         </div>
 
-        {/* Clean 3x2 Product Grid — Distilled (2 specs + format + price + 1-click Add) */}
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+        {/* LIVE CATALOG <-> COMBO SYNERGY BAR */}
+        <div className="mb-8 overflow-hidden rounded-2xl border border-[#0B0D10] bg-[#0B0D10] p-4 text-[#F4F5F7] sm:px-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C8FF00] text-[#0B0D10]">
+                {comboStep >= 3 ? (
+                  <Flame className="h-4 w-4 fill-current" aria-hidden="true" />
+                ) : (
+                  <Zap className="h-4 w-4 fill-current" aria-hidden="true" />
+                )}
+              </span>
+              <div>
+                <p className="font-mono text-[11px] font-bold tracking-[0.08em] text-[#C8FF00] uppercase">
+                  {comboStep === 0 && 'SINERGIA DE COMBO ACTIVA EN TODO EL CATÁLOGO'}
+                  {comboStep === 1 && 'LLEVAS 1 DE 3 · TE FALTA 1 PRODUCTO PARA −10%'}
+                  {comboStep === 2 && '🔥 −10% DESBLOQUEADO · AGREGA 1 MÁS PARA −15% + ENVÍO GRATIS'}
+                  {comboStep >= 3 && '⚡ COMBO MÁXIMO −15% + ENVÍO GRATIS RD DESBLOQUEADO'}
+                </p>
+                <p className="mt-0.5 text-xs text-[#A6ACB8]">
+                  {comboStep === 0 &&
+                    'Combina cualquier Creatina + Proteína + Pre-entreno o Recuperación y el descuento se aplica solo.'}
+                  {comboStep === 1 &&
+                    'Elige una Proteína, Pre-entreno o Recuperación aquí abajo para activar tu combo.'}
+                  {comboStep === 2 &&
+                    'Suma un tercer suplemento para alcanzar el máximo ahorro del 15%.'}
+                  {comboStep >= 3 &&
+                    'Ya tienes el descuento máximo aplicado automáticamente en tu bolsa.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-bold">
+                <span
+                  className={`rounded-md px-2 py-1 ${
+                    comboStep >= 2
+                      ? 'bg-[#C8FF00] text-[#0B0D10]'
+                      : 'border border-white/15 bg-white/5 text-[#A6ACB8]'
+                  }`}
+                >
+                  2 PROD −10%
+                </span>
+                <span
+                  className={`rounded-md px-2 py-1 ${
+                    comboStep >= 3
+                      ? 'bg-[#C8FF00] text-[#0B0D10]'
+                      : 'border border-white/15 bg-white/5 text-[#A6ACB8]'
+                  }`}
+                >
+                  3 PROD −15%
+                </span>
+              </div>
+              {comboStep > 0 && (
+                <button
+                  type="button"
+                  onClick={onOpenCart}
+                  className="ml-1 rounded-full border border-[#C8FF00]/50 px-3 py-1 font-mono text-[11px] font-bold text-[#C8FF00] uppercase transition-colors hover:bg-[#C8FF00] hover:text-[#0B0D10]"
+                >
+                  Ver combo →
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Animated Volt Progress Fill */}
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              style={{ width: `${comboProgressPct}%` }}
+              className="h-full rounded-full bg-[#C8FF00] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
+          </div>
+        </div>
+
+        {/* Dynamic Staggered 3-Column Product Grid */}
+        <div
+          key={activeFilter}
+          className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+        >
           {filteredProducts.map((product, index) => {
             const { variant, flavor } = getSelection(product);
-            const activePrice = isSubscription
+            const displayPrice = isSubscription
               ? Math.round(variant.priceDop * 0.85)
               : variant.priceDop;
-            const isAdded =
-              addedKey === `${product.id}-${variant.id}-${isSubscription ? 'sub' : 'once'}`;
+            const currentKey = `${product.id}-${variant.id}-${isSubscription ? 'sub' : 'once'}`;
+            const isAdded = addedKey === currentKey;
+            const inCartAlready = cartItems.some((item) => item.productId === product.id);
 
             return (
-              <Reveal key={product.id} delay={Math.min(index, 5) * 50} className="h-full">
-                <article className="kx-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E7E2D8] bg-[#FFFFFF]">
-                  {/* Seamless Piedra Caliza Packshot Frame — object-contain so zero bottle caps clip */}
-                  <div className="relative bg-[#F5F2EB] px-4 pt-4 pb-3">
-                    <button
-                      type="button"
-                      onClick={() => setQuickViewProduct(product)}
-                      aria-label={`Ver ficha clínica de ${product.name}`}
-                      className="block w-full focus:outline-none"
-                    >
-                      <ProductVisual
-                        src={variant.image ?? product.image}
-                        alt={`${product.name} ${variant.sizeLabel}`}
-                        label={product.name}
-                        sizeLabel={variant.sizeLabel}
-                        className="aspect-[11/10] w-full bg-[#F5F2EB]"
-                        imageClassName="!object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
-                      />
-                    </button>
+              <article
+                key={product.id}
+                style={{ ['--kx-stagger' as string]: `${Math.min(index, 11) * 38}ms` }}
+                className="kx-card-enter kx-lift group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#DFE2E8] bg-[#FFFFFF]"
+              >
+                {/* Top Kinetic Accent Hairline on Hover / In-Combo */}
+                <div
+                  aria-hidden="true"
+                  className={`h-1 w-full transition-colors duration-200 ${
+                    inCartAlready
+                      ? 'bg-[#C8FF00]'
+                      : 'bg-transparent group-hover:bg-[#0B0D10]'
+                  }`}
+                />
 
-                    <button
-                      type="button"
-                      onClick={() => setQuickViewProduct(product)}
-                      aria-label={`Ficha técnica de ${product.name}`}
-                      className="absolute right-3.5 bottom-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DDD7CB] bg-[#FFFFFF]/95 px-3 font-mono text-[10.5px] font-medium text-[#161513] backdrop-blur-xs transition-[opacity,transform,border-color] duration-200 hover:border-[#161513] active:scale-[0.96] [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 group-hover:[@media(hover:hover)]:translate-y-0 group-hover:[@media(hover:hover)]:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
-                    >
-                      <SlidersHorizontal className="h-3 w-3 text-[#B85A34]" aria-hidden="true" />
-                      <span>Ficha</span>
-                    </button>
+                {/* Concrete Studio Cutout Stage */}
+                <div className="relative aspect-[5/4] w-full overflow-hidden border-b border-[#ECEDF1] bg-[#F4F5F7]">
+                  <button
+                    type="button"
+                    onClick={() => setQuickViewProduct(product)}
+                    aria-label={`Ver detalles de ${product.name}`}
+                    className="block h-full w-full cursor-pointer text-left focus:outline-none"
+                  >
+                    <ProductVisual
+                      src={variant.image ?? product.image}
+                      alt={product.name}
+                      label={product.name}
+                      sizeLabel={variant.sizeLabel}
+                      className="h-full w-full bg-transparent p-5"
+                      imageClassName="group-hover:scale-[1.08] group-hover:-translate-y-1"
+                    />
+                  </button>
+
+                  {product.isFlagship && (
+                    <span className="pointer-events-none absolute top-3 left-3.5 rounded bg-[#FF441F] px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.08em] text-white uppercase">
+                      TOP VENTAS
+                    </span>
+                  )}
+
+                  {inCartAlready && (
+                    <span className="pointer-events-none absolute top-3 right-3.5 inline-flex items-center gap-1 rounded bg-[#0B0D10] px-2.5 py-1 font-mono text-[10px] font-bold text-[#C8FF00] uppercase">
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                      EN TU COMBO
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setQuickViewProduct(product)}
+                    aria-label={`Ficha técnica de ${product.name}`}
+                    className="absolute right-3.5 bottom-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DFE2E8] bg-[#FFFFFF]/95 px-3 font-mono text-[10.5px] font-bold text-[#0B0D10] uppercase backdrop-blur-xs transition-[opacity,transform,border-color] duration-200 hover:border-[#0B0D10] active:scale-[0.96] [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 group-hover:[@media(hover:hover)]:translate-y-0 group-hover:[@media(hover:hover)]:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+                  >
+                    <SlidersHorizontal className="h-3 w-3 text-[#FF441F]" aria-hidden="true" />
+                    <span>Ficha</span>
+                  </button>
+                </div>
+
+                {/* Athletic Card Body */}
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] font-bold tracking-[0.08em] uppercase">
+                    <span className="text-[#FF441F]">{product.category}</span>
+                    <span className="tabular-nums text-[#636A78]">
+                      {variant.servings} SERVICIOS
+                    </span>
                   </div>
 
-                  {/* Distilled Card Body (zero verbose paragraphs) */}
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.08em] uppercase">
-                      <span className="font-semibold text-[#B85A34]">{product.category}</span>
-                      <span className="tabular-nums text-[#78716C]">
-                        {variant.servings} dosis
-                      </span>
-                    </div>
+                  <h3
+                    className="mt-1 truncate text-[17px] font-bold tracking-[-0.02em] text-[#0B0D10]"
+                    title={product.name}
+                  >
+                    {product.name}
+                  </h3>
 
-                    <h3
-                      className="mt-1 truncate text-[17px] font-bold tracking-[-0.02em] text-[#161513]"
-                      title={product.name}
-                    >
-                      {product.name}
-                    </h3>
+                  <p className="mt-0.5 truncate font-mono text-[11.5px] font-medium text-[#555B66]">
+                    {product.puritySpec}
+                  </p>
 
-                    {/* 2 Quick Technical Specs (ENA Sport / Birdman style) */}
-                    <p className="mt-1 truncate text-xs font-medium text-[#57534E]">
-                      {product.puritySpec}
-                    </p>
+                  {/* Segmented Size Track */}
+                  <div
+                    role="group"
+                    aria-label={`Tamaño de ${product.name}`}
+                    className="mt-4 flex items-center gap-1 rounded-lg bg-[#F1F2F4] p-1"
+                  >
+                    {product.variants.map((option) => {
+                      const selected = option.id === variant.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() => updateVariant(product.id, option.id)}
+                          className={`h-7 flex-1 rounded-md font-mono text-xs font-bold tabular-nums transition-all duration-150 active:scale-[0.97] ${
+                            selected
+                              ? 'bg-[#0B0D10] text-[#F4F5F7] shadow-2xs'
+                              : 'text-[#555B66] hover:text-[#0B0D10]'
+                          }`}
+                        >
+                          {option.sizeLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                    {/* Segmented Size Track */}
-                    <div className="mt-4 flex rounded-lg bg-[#F5F2EB] p-0.5">
-                      {product.variants.map((option) => {
-                        const selected = option.id === variant.id;
+                  {/* Flavor Selector */}
+                  {product.flavors.length > 1 ? (
+                    <div className="kx-scroller mt-2.5 flex items-center gap-1.5 overflow-x-auto">
+                      {product.flavors.map((optionFlavor) => {
+                        const selected = optionFlavor === flavor;
                         return (
                           <button
-                            key={option.id}
+                            key={optionFlavor}
                             type="button"
-                            onClick={() => updateVariant(product.id, option.id)}
-                            className={`h-8 flex-1 rounded-md font-mono text-xs font-medium tabular-nums transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ${
+                            onClick={() => updateFlavor(product.id, optionFlavor)}
+                            className={`h-7 shrink-0 rounded-full border px-2.5 text-[11px] font-semibold whitespace-nowrap transition-colors duration-150 active:scale-[0.96] ${
                               selected
-                                ? 'bg-[#FFFFFF] text-[#161513] shadow-[0_1px_2px_rgba(22,21,19,0.08)]'
-                                : 'text-[#57534E] hover:text-[#161513]'
+                                ? 'border-[#0B0D10] bg-[#0B0D10] text-[#C8FF00]'
+                                : 'border-[#DFE2E8] text-[#555B66] hover:border-[#0B0D10]/40'
                             }`}
                           >
-                            {option.sizeLabel}
+                            {optionFlavor}
                           </button>
                         );
                       })}
                     </div>
+                  ) : (
+                    <p className="mt-2.5 h-7 truncate leading-7 font-mono text-[11px] text-[#636A78]">
+                      {product.flavors[0]} · {product.servingSize}
+                    </p>
+                  )}
 
-                    {/* Show flavor selector ONLY when product actually has multiple flavors */}
-                    {product.flavors.length > 1 ? (
-                      <div className="kx-scroller mt-2.5 flex items-center gap-1.5 overflow-x-auto">
-                        {product.flavors.map((optionFlavor) => {
-                          const selected = optionFlavor === flavor;
-                          return (
-                            <button
-                              key={optionFlavor}
-                              type="button"
-                              onClick={() => updateFlavor(product.id, optionFlavor)}
-                              className={`h-7 shrink-0 rounded-full border px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 active:scale-[0.96] ${
-                                selected
-                                  ? 'border-[#161513] bg-[#161513] text-[#F5F2EB]'
-                                  : 'border-[#E4DFD4] text-[#57534E] hover:border-[#161513]/40'
-                              }`}
-                            >
-                              {optionFlavor}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="mt-2.5 h-7 truncate leading-7 font-mono text-[11px] text-[#78716C]">
-                        {product.flavors[0]} · {product.servingSize}
-                      </p>
-                    )}
-
-                    {/* Price & 1-Click Add */}
-                    <div className="mt-auto pt-4">
-                      <div className="flex items-center justify-between gap-3 border-t border-[#EFECE3] pt-3.5">
-                        <div>
-                          <div className="flex items-baseline gap-2">
-                            <p className="font-mono text-[19px] font-bold tracking-[-0.02em] tabular-nums text-[#161513] leading-none">
-                              {formatDop(activePrice)}
-                            </p>
-                            {isSubscription && (
-                              <span className="font-mono text-[11px] text-[#78716C] line-through tabular-nums">
-                                {formatDop(variant.priceDop)}
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-1 font-mono text-[10.5px] font-medium tabular-nums text-[#B85A34] leading-none">
-                            {isSubscription
-                              ? 'Envío mensual −15%'
-                              : `Suscríbete: ${formatDop(Math.round(variant.priceDop * 0.85))}`}
+                  {/* Price & Kinetic Add-to-Combo CTA */}
+                  <div className="mt-auto pt-4">
+                    <div className="flex items-center justify-between gap-3 border-t border-[#ECEDF1] pt-3.5">
+                      <div>
+                        <div className="flex items-baseline gap-2">
+                          <p className="font-mono text-xl font-bold tracking-[-0.02em] tabular-nums text-[#0B0D10]">
+                            {formatDop(displayPrice)}
                           </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleAdd(product, variant, flavor)}
-                          className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-4.5 text-xs font-semibold whitespace-nowrap transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] ${
-                            isAdded
-                              ? 'bg-[#B85A34] text-white'
-                              : 'bg-[#161513] text-[#F5F2EB] hover:bg-[#B85A34]'
-                          }`}
-                        >
-                          {isAdded ? (
-                            <>
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Añadido</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Añadir</span>
-                            </>
+                          {isSubscription && (
+                            <span className="font-mono text-xs text-[#8D94A2] line-through tabular-nums">
+                              {formatDop(variant.priceDop)}
+                            </span>
                           )}
-                        </button>
+                        </div>
+                        <p className="font-mono text-[10.5px] font-semibold text-[#FF441F]">
+                          {isSubscription
+                            ? 'Ahorro mensual −15%'
+                            : `En combo −15%: ${formatDop(Math.round(variant.priceDop * 0.85))}`}
+                        </p>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleAdd(product, variant, flavor)}
+                        className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 font-mono text-xs font-bold whitespace-nowrap uppercase transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.95] ${
+                          isAdded
+                            ? 'bg-[#C8FF00] text-[#0B0D10]'
+                            : 'bg-[#0B0D10] text-[#F4F5F7] hover:bg-[#C8FF00] hover:text-[#0B0D10]'
+                        }`}
+                      >
+                        {isAdded ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>¡Listo!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Agregar</span>
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
-                </article>
-              </Reveal>
+                </div>
+              </article>
             );
           })}
         </div>
       </div>
 
-      {/* Clinical Quick-View Sheet (full nutrition/ingredients live here cleanly) */}
-      {quickViewProduct &&
-        (() => {
-          const { variant, flavor } = getSelection(quickViewProduct);
-          const activePrice = isSubscription
-            ? Math.round(variant.priceDop * 0.85)
-            : variant.priceDop;
-          return (
-            <div
-              className="kx-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#161513]/60 p-4 backdrop-blur-xs"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="quick-view-title"
-              onClick={() => setQuickViewProduct(null)}
-            >
-              <div
-                className="kx-scale-in max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#E4DFD4] bg-[#FFFFFF] shadow-2xl"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <div className="flex items-center justify-between border-b border-[#EAE5DA] px-6 py-4">
-                  <div className="flex items-center gap-2.5 font-mono text-xs tabular-nums text-[#57534E]">
-                    <span>{quickViewProduct.sku}</span>
-                    <span>·</span>
-                    <span className="text-[#B85A34]">Lote {quickViewProduct.batchCode}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setQuickViewProduct(null)}
-                    aria-label="Cerrar ficha"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E4DFD4] text-[#161513] transition-colors hover:bg-[#F5F2EB] active:scale-95"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12">
-                  <div className="flex flex-col justify-between bg-[#F5F2EB] p-6 md:col-span-5 md:border-r md:border-[#EAE5DA]">
-                    <ProductVisual
-                      src={variant.image ?? quickViewProduct.image}
-                      alt={quickViewProduct.name}
-                      label={quickViewProduct.name}
-                      sizeLabel={variant.sizeLabel}
-                      className="aspect-square w-full bg-[#F5F2EB]"
-                      imageClassName="!object-contain"
-                    />
-                    <a
-                      href="#ciencia"
+      {/* Quick-View Specification Modal */}
+      {quickViewProduct && (
+        <div
+          className="kx-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#0B0D10]/70 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Ficha de ${quickViewProduct.name}`}
+          onClick={() => setQuickViewProduct(null)}
+        >
+          <div
+            className="kx-scale-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#DFE2E8] bg-[#FFFFFF] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {(() => {
+              const { variant: modalVariant, flavor: modalFlavor } = getSelection(quickViewProduct);
+              const modalPrice = isSubscription
+                ? Math.round(modalVariant.priceDop * 0.85)
+                : modalVariant.priceDop;
+              return (
+                <>
+                  <div className="flex items-start justify-between gap-4 border-b border-[#ECEDF1] px-6 py-4">
+                    <div>
+                      <span className="font-mono text-[11px] font-bold tracking-[0.08em] text-[#FF441F] uppercase">
+                        {quickViewProduct.category} · {quickViewProduct.sku}
+                      </span>
+                      <h3 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#0B0D10]">
+                        {quickViewProduct.name}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
                       onClick={() => setQuickViewProduct(null)}
-                      className="mt-4 inline-flex items-center justify-between rounded-xl border border-[#DDD7CB] bg-white px-3.5 py-2.5 font-mono text-[11px] font-medium text-[#161513] transition-colors hover:border-[#B85A34]"
+                      aria-label="Cerrar ficha"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DFE2E8] text-[#0B0D10] hover:bg-[#F1F2F4]"
                     >
-                      <span>Auditar COA {quickViewProduct.batchCode}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#B85A34]" />
-                    </a>
+                      <X className="h-4 w-4" />
+                    </button>
                   </div>
 
-                  <div className="p-6 md:col-span-7">
-                    <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#B85A34] uppercase">
-                      {quickViewProduct.category} · {quickViewProduct.puritySpec}
-                    </p>
-                    <h3
-                      id="quick-view-title"
-                      className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-[#161513]"
-                    >
-                      {quickViewProduct.name}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
-                      {quickViewProduct.shortDescription}
-                    </p>
-
-                    <dl className="mt-5 divide-y divide-[#EAE5DA] border-y border-[#EAE5DA] text-xs">
-                      {quickViewProduct.macros.map((macro) => (
-                        <div key={macro.label} className="flex items-center justify-between py-2.5">
-                          <dt className="text-[#57534E]">{macro.label}</dt>
-                          <dd className="font-mono font-semibold tabular-nums text-[#161513]">
-                            {macro.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-
-                    <div className="mt-4 space-y-1.5 text-xs leading-relaxed text-[#57534E]">
-                      <p>
-                        <strong className="text-[#161513]">Ingredientes: </strong>
-                        {quickViewProduct.ingredients.join(', ')}.
-                      </p>
-                      <p>
-                        <strong className="text-[#161513]">Uso: </strong>
-                        {quickViewProduct.usageProtocol}
+                  <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-12">
+                    <div className="sm:col-span-5">
+                      <div className="aspect-square w-full rounded-xl border border-[#ECEDF1] bg-[#F4F5F7] p-4">
+                        <ProductVisual
+                          src={modalVariant.image ?? quickViewProduct.image}
+                          alt={quickViewProduct.name}
+                          label={quickViewProduct.name}
+                          className="h-full w-full bg-transparent"
+                        />
+                      </div>
+                      <p className="mt-3 text-xs leading-relaxed text-[#555B66]">
+                        {quickViewProduct.shortDescription}
                       </p>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#EAE5DA] pt-4">
+                    <div className="space-y-4 sm:col-span-7">
                       <div>
-                        <p className="font-mono text-xl font-bold tabular-nums text-[#161513]">
-                          {formatDop(activePrice)}
-                        </p>
-                        <p className="font-mono text-[11px] text-[#57534E]">
-                          {variant.sizeLabel} · {variant.servings} dosis
-                          {isSubscription ? ' · Suscripción −15%' : ''}
+                        <h4 className="font-mono text-[10.5px] font-bold tracking-[0.1em] text-[#555B66] uppercase">
+                          Perfil por servicio ({quickViewProduct.servingSize})
+                        </h4>
+                        <dl className="mt-2 divide-y divide-[#ECEDF1] rounded-xl border border-[#ECEDF1] bg-[#F8F9FA] px-3.5 text-xs">
+                          {quickViewProduct.macros.map((macro) => (
+                            <div key={macro.label} className="flex justify-between py-2.5">
+                              <dt className="text-[#555B66]">{macro.label}</dt>
+                              <dd className="font-mono font-bold text-[#0B0D10]">{macro.value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+
+                      <div>
+                        <h4 className="font-mono text-[10.5px] font-bold tracking-[0.1em] text-[#555B66] uppercase">
+                          Cómo tomarlo
+                        </h4>
+                        <p className="mt-1 text-xs leading-relaxed text-[#0B0D10]">
+                          {quickViewProduct.usageProtocol}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          handleAdd(quickViewProduct, variant, flavor, isSubscription);
-                          setQuickViewProduct(null);
-                        }}
-                        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#B85A34] px-6 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#9E4A28] active:scale-[0.97]"
-                      >
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        <span>Añadir a la bolsa</span>
-                      </button>
+
+                      <div className="flex items-center justify-between border-t border-[#ECEDF1] pt-4">
+                        <div>
+                          <p className="font-mono text-xl font-bold tabular-nums text-[#0B0D10]">
+                            {formatDop(modalPrice)}
+                          </p>
+                          <p className="font-mono text-[11px] text-[#555B66]">
+                            {modalVariant.sizeLabel} · {modalFlavor}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleAdd(quickViewProduct, modalVariant, modalFlavor);
+                            setQuickViewProduct(null);
+                          }}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#C8FF00] px-6 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-colors hover:bg-[#D8FF42] active:scale-[0.97]"
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          <span>Agregar al combo</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          );
-        })()}
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

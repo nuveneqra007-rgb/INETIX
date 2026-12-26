@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, Plus, Truck } from 'lucide-react';
+import { Check, ChevronDown, Flame, Plus, Truck, Zap } from 'lucide-react';
 import type { Product, ProductVariant } from '../types/store';
 import { FREE_SHIPPING_THRESHOLD_DOP, formatDop } from '../utils/format';
 import { useAnimatedNumber } from '../utils/motion';
@@ -25,7 +25,7 @@ interface PresetCombo {
 const PRESET_COMBOS: PresetCombo[] = [
   {
     id: 'masa-fuerza',
-    tag: 'MÁS VENDIDO · 3 PRODUCTOS',
+    tag: 'COMBO #1 MÁS VENDIDO · 3 PRODUCTOS',
     name: 'Combo Masa & Fuerza Total',
     discountLabel: '−15%',
     discountRate: 0.15,
@@ -39,7 +39,7 @@ const PRESET_COMBOS: PresetCombo[] = [
   },
   {
     id: 'definicion-energia',
-    tag: 'DEFINICIÓN & RENDIMIENTO · 2 PRODUCTOS',
+    tag: 'DEFINICIÓN & EXPLOSIÓN · 2 PRODUCTOS',
     name: 'Combo Definición & Energía',
     discountLabel: '−10%',
     discountRate: 0.1,
@@ -51,7 +51,7 @@ const PRESET_COMBOS: PresetCombo[] = [
   },
   {
     id: 'recuperacion-nutricionista',
-    tag: 'RECUPERACIÓN RÁPIDA · 3 PRODUCTOS',
+    tag: 'RECUPERACIÓN NOCTURNA · 3 PRODUCTOS',
     name: 'Combo Recuperación & Sueño',
     discountLabel: '−15%',
     discountRate: 0.15,
@@ -187,50 +187,67 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
   };
 
   return (
-    <section id="stack" className="border-t border-[#E4DFD4] bg-[#EAE5DA] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex flex-col gap-4 border-b border-[#DDD7CB] pb-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-xl">
-            <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#B85A34] uppercase">
-              03 / Combos &amp; Ahorro
+    <section
+      id="stack"
+      className="kx-urban-grid relative overflow-hidden border-t border-white/10 bg-[#0B0D10] py-20 text-[#F4F5F7] sm:py-26"
+    >
+      {/* Ambient Volt Spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-[-10%] h-[460px] w-[460px] rounded-full bg-[#C8FF00]/[0.07] blur-[120px]"
+      />
+
+      <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        {/* Urban Dark Header */}
+        <div className="flex flex-col gap-4 border-b border-white/10 pb-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#C8FF00] uppercase">
+              <Flame className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              // 03 · ARENA DE COMBOS (−10% Y −15%)
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#161513] sm:text-[38px] sm:leading-[1.08]">
-              Lleva tu combo y ahorra{' '}
-              <span className="kx-serif font-normal text-[#B85A34]">hasta 15%.</span>
+            <h2 className="kx-display mt-2 text-4xl text-[#F4F5F7] sm:text-6xl">
+              COMBOS LISTOS{' '}
+              <span className="kx-display-italic text-[#C8FF00]">MÁXIMO AHORRO</span>
             </h2>
           </div>
-          <p className="max-w-[42ch] text-sm leading-relaxed text-[#57534E]">
-            Combos listos de proteína, creatina, pre-entreno y recuperación con descuento automático
-            y envío gratis en República Dominicana.
+          <p className="max-w-[44ch] text-sm leading-relaxed text-[#A6ACB8]">
+            La forma más inteligente de suplementarte: lleva tu stack completo en 1 clic con hasta
+            15% de descuento directo y envío gratis en todo RD.
           </p>
         </div>
 
-        {/* Split: Real Whey + Creatine Combo Photo Left + 3 One-Click Combos Right */}
+        {/* Split: Floating Dark Combo Stage Left + 3 High-Energy Preset Cards Right */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-          <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DDD7CB] bg-[#F5F2EB] p-6 lg:col-span-5">
-            <div className="flex items-center justify-between font-mono text-[11px] text-[#57534E]">
-              <span className="rounded-full bg-[#FFFFFF] px-3 py-1 font-semibold text-[#161513]">
-                COMBOS ORIGINALES
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-b from-[#171B24] to-[#101319] p-6 lg:col-span-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-1/2 h-60 w-60 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C8FF00]/14 blur-3xl"
+            />
+
+            <div className="relative flex items-center justify-between font-mono text-[11px]">
+              <span className="rounded-full bg-[#C8FF00] px-3 py-1 font-bold text-[#0B0D10] uppercase">
+                STACK PRO COMPLETO
               </span>
-              <span className="font-semibold text-[#B85A34]">HASTA −15%</span>
+              <span className="font-bold text-[#C8FF00]">ENVÍO GRATIS RD</span>
             </div>
 
-            <div className="my-4 flex flex-1 items-center justify-center">
-              <ProductVisual
-                src="/images/real/combo-whey-creatine.png"
-                alt="Combo real de proteína Whey Isolate, creatina y shaker"
-                label="Combo Proteína + Creatina"
-                className="aspect-square w-full max-w-[360px] bg-transparent p-2"
-              />
+            <div className="relative my-6 flex flex-1 items-center justify-center">
+              <div className="kx-float w-full max-w-[350px]">
+                <ProductVisual
+                  src="/images/real/combo-whey-creatine.png"
+                  alt="Combo real de proteína Whey Isolate, creatina y shaker"
+                  label="Combo Proteína + Creatina"
+                  className="aspect-square w-full bg-transparent p-2 drop-shadow-[0_24px_34px_rgba(0,0,0,0.7)]"
+                />
+              </div>
             </div>
 
-            <div className="rounded-xl border border-[#DDD7CB] bg-[#FFFFFF] p-4">
-              <p className="font-mono text-[10.5px] tracking-[0.1em] text-[#B85A34] uppercase">
-                AHORRO AUTOMÁTICO EN BOLSA
+            <div className="relative rounded-2xl border border-white/10 bg-[#0B0D10]/90 p-4">
+              <p className="font-mono text-[10.5px] font-bold tracking-[0.1em] text-[#C8FF00] uppercase">
+                REGLA DE COMBO KINETIX
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#161513]">
-                2 productos −10% · 3 productos −15% + Envío gratis RD
+              <p className="mt-1 text-sm font-bold text-[#F4F5F7]">
+                2 productos = −10% · 3 productos = −15% + Envío Gratis
               </p>
             </div>
           </div>
@@ -241,70 +258,74 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
               return (
                 <article
                   key={preset.id}
-                  className="kx-lift flex flex-col justify-between gap-4 rounded-2xl border border-[#DDD7CB] bg-[#FFFFFF] p-5 sm:flex-row sm:items-center sm:p-6"
+                  className="kx-lift-dark flex flex-col justify-between gap-4 rounded-2xl border border-white/12 bg-[#14171F] p-5 sm:flex-row sm:items-center sm:p-6"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[10.5px] tracking-[0.1em] text-[#57534E] uppercase">
+                      <span className="font-mono text-[10.5px] font-bold tracking-[0.08em] text-[#9BA2B0] uppercase">
                         {preset.tag}
                       </span>
-                      <span className="rounded-full bg-[#B85A34]/12 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#B85A34]">
+                      <span className="rounded bg-[#FF441F] px-2 py-0.5 font-mono text-[10.5px] font-bold text-white">
                         {preset.discountLabel}
                       </span>
                     </div>
-                    <h3 className="mt-1.5 text-lg font-semibold tracking-[-0.02em] text-[#161513]">
+                    <h3 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-[#F4F5F7]">
                       {preset.name}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#57534E]">{preset.summary}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#A6ACB8]">{preset.summary}</p>
 
-                    <div className="mt-3 flex items-center gap-2">
-                      <div className="flex -space-x-1.5">
-                        {preset.entries.map((entry) => (
-                          <ProductVisual
-                            key={entry.product.id}
-                            src={entry.product.image}
-                            alt={entry.product.name}
-                            label={entry.product.name}
-                            className="h-10 w-10 rounded-lg border border-[#E4DFD4] bg-[#F5F2EB] p-1"
-                          />
+                    <div className="mt-3.5 flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-1.5">
+                        {preset.entries.map((entry, idx) => (
+                          <div key={entry.product.id} className="flex items-center gap-1.5">
+                            {idx > 0 && (
+                              <span className="font-mono text-xs font-bold text-[#C8FF00]">+</span>
+                            )}
+                            <ProductVisual
+                              src={entry.product.image}
+                              alt={entry.product.name}
+                              label={entry.product.name}
+                              className="h-11 w-11 rounded-xl border border-white/15 bg-[#F4F5F7] p-1"
+                            />
+                          </div>
                         ))}
                       </div>
                       {preset.freeShipping && (
-                        <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#B85A34]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C8FF00]/30 bg-[#C8FF00]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#C8FF00] uppercase">
                           <Truck className="h-3 w-3" aria-hidden="true" />
-                          Envío gratis RD
+                          Envío gratis
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 border-t border-[#ECE7DC] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+                  <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                     <div className="sm:text-right">
-                      <p className="font-mono text-xs text-[#8C877E] line-through tabular-nums">
+                      <p className="font-mono text-xs text-[#7D8494] line-through tabular-nums">
                         {formatDop(preset.subtotalDop)}
                       </p>
-                      <p className="font-mono text-xl font-semibold tracking-[-0.02em] tabular-nums text-[#161513]">
+                      <p className="font-mono text-2xl font-bold tracking-[-0.02em] tabular-nums text-[#F4F5F7]">
                         {formatDop(preset.finalDop)}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleAddPreset(preset.id, preset.entries)}
-                      className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-5 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] ${
+                      className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 font-mono text-xs font-bold uppercase transition-[background-color,transform] duration-150 active:scale-[0.96] ${
                         isAdded
-                          ? 'bg-[#B85A34] text-[#F5F2EB]'
-                          : 'bg-[#161513] text-[#F5F2EB] hover:bg-[#B85A34]'
+                          ? 'bg-[#F4F5F7] text-[#0B0D10]'
+                          : 'bg-[#C8FF00] text-[#0B0D10] hover:bg-[#D8FF42]'
                       }`}
                     >
                       {isAdded ? (
                         <>
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Añadido</span>
+                          <span>¡Combo en bolsa!</span>
                         </>
                       ) : (
                         <>
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Añadir combo</span>
+                          <span>Llevar combo</span>
                         </>
                       )}
                     </button>
@@ -315,25 +336,29 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
           </div>
         </div>
 
-        {/* Collapsible Custom Combo Builder */}
-        <div className="mt-8 overflow-hidden rounded-2xl border border-[#DDD7CB] bg-[#F5F2EB]">
+        {/* Interactive Visual 1+1+1 Custom Combo Mixer */}
+        <div className="mt-8 overflow-hidden rounded-2xl border border-white/14 bg-[#14171F]">
           <button
             type="button"
             aria-expanded={customOpen}
             onClick={() => setCustomOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left transition-colors hover:bg-[#FFFFFF]/60"
+            className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-white/[0.03]"
           >
-            <div>
-              <p className="text-sm font-semibold text-[#161513]">
-                ¿Prefieres armar tu propio combo personalizado?
-              </p>
-              <p className="mt-0.5 text-xs text-[#57534E]">
-                Elige 2 o 3 productos de tu marca favorita con el mismo descuento automático (−10% /
-                −15%).
-              </p>
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C8FF00]/15 text-[#C8FF00]">
+                <Zap className="h-5 w-5 fill-current" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-mono text-xs font-bold tracking-[0.08em] text-[#C8FF00] uppercase">
+                  MEZCLADOR PERSONALIZADO 1 + 1 + 1
+                </p>
+                <p className="mt-0.5 text-base font-bold text-[#F4F5F7]">
+                  ¿Quieres elegir tus propias marcas? Arma tu combo a medida aquí
+                </p>
+              </div>
             </div>
             <span
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#DDD7CB] bg-[#FFFFFF] text-[#161513] transition-transform duration-200 ${
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#0B0D10] text-[#C8FF00] transition-transform duration-200 ${
                 customOpen ? 'rotate-180' : ''
               }`}
             >
@@ -343,12 +368,12 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
 
           <div className="kx-collapse" data-open={customOpen}>
             <div>
-              <div className="grid grid-cols-1 gap-6 border-t border-[#DDD7CB] p-6 lg:grid-cols-12">
-                <div className="space-y-5 lg:col-span-8">
+              <div className="grid grid-cols-1 gap-6 border-t border-white/10 p-6 lg:grid-cols-12">
+                <div className="space-y-6 lg:col-span-8">
                   {[
                     {
                       code: '01',
-                      title: 'Creatina Monohidratada',
+                      title: 'ELIGE TU CREATINA MONOHIDRATADA',
                       optional: false,
                       options: creatineOptions,
                       selection: step1,
@@ -356,7 +381,7 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                     },
                     {
                       code: '02',
-                      title: 'Proteína o Pre-entreno',
+                      title: 'ELIGE TU PROTEÍNA O PRE-ENTRENO',
                       optional: true,
                       options: proteinOrPreOptions,
                       selection: step2,
@@ -364,7 +389,7 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                     },
                     {
                       code: '03',
-                      title: 'Recuperación Rápida (Cápsulas)',
+                      title: 'ELIGE TU RECUPERACIÓN RÁPIDA',
                       optional: true,
                       options: recoveryOptions,
                       selection: step3,
@@ -373,16 +398,16 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                   ].map((phase) => (
                     <div key={phase.code}>
                       <div className="flex items-center justify-between">
-                        <p className="font-mono text-xs font-semibold text-[#161513]">
-                          <span className="text-[#B85A34]">/{phase.code}</span> {phase.title}
+                        <p className="font-mono text-xs font-bold tracking-[0.06em] text-[#F4F5F7]">
+                          <span className="text-[#C8FF00]">[{phase.code}]</span> {phase.title}
                         </p>
                         {phase.optional && phase.selection.productId && (
                           <button
                             type="button"
                             onClick={() => handleSelectCustom(phase.setSelection, null)}
-                            className="font-mono text-[11px] text-[#57534E] underline underline-offset-4 hover:text-[#161513]"
+                            className="font-mono text-[11px] text-[#9BA2B0] underline underline-offset-4 hover:text-[#C8FF00]"
                           >
-                            Omitir
+                            Quitar slot
                           </button>
                         )}
                       </div>
@@ -398,23 +423,23 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                               key={product.id}
                               type="button"
                               onClick={() => handleSelectCustom(phase.setSelection, product)}
-                              className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${
+                              className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all ${
                                 selected
-                                  ? 'border-[#161513] bg-[#FFFFFF]'
-                                  : 'border-[#DDD7CB] bg-[#FFFFFF]/65 hover:border-[#161513]/35'
+                                  ? 'border-[#C8FF00] bg-[#C8FF00]/10'
+                                  : 'border-white/10 bg-[#0B0D10] hover:border-white/25'
                               }`}
                             >
                               <ProductVisual
                                 src={product.image}
                                 alt={product.name}
                                 label={product.name}
-                                className="h-11 w-11 shrink-0 rounded-lg border border-[#ECE7DC] bg-[#F5F2EB] p-1"
+                                className="h-11 w-11 shrink-0 rounded-lg bg-[#F4F5F7] p-1"
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-semibold text-[#161513]">
+                                <p className="truncate text-xs font-bold text-[#F4F5F7]">
                                   {product.name}
                                 </p>
-                                <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#57534E]">
+                                <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#C8FF00]">
                                   {variant.sizeLabel} · {formatDop(variant.priceDop)}
                                 </p>
                               </div>
@@ -426,25 +451,56 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                   ))}
                 </div>
 
-                {/* Custom Summary Box */}
-                <div className="flex flex-col justify-between rounded-xl border border-[#DDD7CB] bg-[#FFFFFF] p-5 lg:col-span-4">
+                {/* Live Visual 3-Slot Tray */}
+                <div className="flex flex-col justify-between rounded-2xl border border-white/12 bg-[#0B0D10] p-5 lg:col-span-4">
                   <div>
-                    <div className="flex items-center justify-between font-mono text-[11px] text-[#57534E]">
-                      <span>TU COMBO</span>
-                      <span className="rounded-full bg-[#161513] px-2.5 py-0.5 text-[#F5F2EB]">
-                        {customCount} / 3
+                    <div className="flex items-center justify-between font-mono text-[11px] font-bold">
+                      <span className="text-[#A6ACB8]">TU MIX ACTUAL</span>
+                      <span className="rounded-full bg-[#C8FF00] px-2.5 py-0.5 text-[#0B0D10]">
+                        {customCount} / 3 SLOTS
                       </span>
                     </div>
-                    <ul className="mt-4 divide-y divide-[#ECE7DC] text-xs">
+
+                    {/* Visual 3-Bottle Preview */}
+                    <div className="mt-4 grid grid-cols-3 gap-2">
+                      {[0, 1, 2].map((idx) => {
+                        const entry = customEntries[idx];
+                        return (
+                          <div
+                            key={idx}
+                            className={`flex aspect-square items-center justify-center rounded-xl border p-2 ${
+                              entry
+                                ? 'border-[#C8FF00]/50 bg-[#F4F5F7]'
+                                : 'border-dashed border-white/15 bg-white/[0.03]'
+                            }`}
+                          >
+                            {entry ? (
+                              <ProductVisual
+                                src={entry.product.image}
+                                alt={entry.product.name}
+                                label={entry.product.name}
+                                className="h-full w-full bg-transparent"
+                              />
+                            ) : (
+                              <span className="font-mono text-[10px] text-[#7D8494]">
+                                SLOT 0{idx + 1}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <ul className="mt-4 divide-y divide-white/10 text-xs">
                       {customEntries.map((entry) => (
                         <li
                           key={`${entry.stepCode}-${entry.product.id}`}
                           className="flex justify-between gap-2 py-2.5"
                         >
-                          <span className="truncate font-medium text-[#161513]">
+                          <span className="truncate font-medium text-[#F4F5F7]">
                             {entry.product.name}
                           </span>
-                          <span className="shrink-0 font-mono tabular-nums text-[#57534E]">
+                          <span className="shrink-0 font-mono tabular-nums text-[#A6ACB8]">
                             {formatDop(entry.variant.priceDop)}
                           </span>
                         </li>
@@ -452,16 +508,16 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                     </ul>
                   </div>
 
-                  <div className="mt-4 border-t border-[#ECE7DC] pt-4">
+                  <div className="mt-4 border-t border-white/10 pt-4">
                     {customDiscount > 0 && (
-                      <div className="flex justify-between text-xs font-medium text-[#B85A34]">
-                        <span>Ahorro (−{Math.round(customRate * 100)}%)</span>
-                        <span className="font-mono tabular-nums">−{formatDop(customDiscount)}</span>
+                      <div className="flex justify-between font-mono text-xs font-bold text-[#C8FF00]">
+                        <span>DESCUENTO (−{Math.round(customRate * 100)}%)</span>
+                        <span className="tabular-nums">−{formatDop(customDiscount)}</span>
                       </div>
                     )}
                     <div className="mt-1.5 flex items-baseline justify-between">
-                      <span className="text-sm font-semibold text-[#161513]">Total</span>
-                      <span className="font-mono text-2xl font-semibold tabular-nums text-[#161513]">
+                      <span className="text-sm font-bold text-[#F4F5F7]">Total Combo</span>
+                      <span className="font-mono text-2xl font-bold tabular-nums text-[#F4F5F7]">
                         {formatDop(Math.round(animCustomTotal))}
                       </span>
                     </div>
@@ -469,19 +525,19 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                       type="button"
                       disabled={customCount < 2}
                       onClick={handleAddCustom}
-                      className={`mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full text-xs font-semibold transition-all active:scale-[0.98] ${
+                      className={`mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full font-mono text-xs font-bold uppercase transition-all active:scale-[0.97] ${
                         customCount < 2
-                          ? 'cursor-not-allowed bg-[#EAE5DA] text-[#8C877E]'
+                          ? 'cursor-not-allowed bg-white/10 text-[#7D8494]'
                           : customAdded
-                            ? 'bg-[#B85A34] text-[#F5F2EB]'
-                            : 'bg-[#161513] text-[#F5F2EB] hover:bg-[#B85A34]'
+                            ? 'bg-[#F4F5F7] text-[#0B0D10]'
+                            : 'bg-[#C8FF00] text-[#0B0D10] hover:bg-[#D8FF42]'
                       }`}
                     >
                       {customCount < 2
-                        ? 'Elige al menos 2 productos'
+                        ? 'Selecciona mínimo 2 productos'
                         : customAdded
-                          ? 'Combo añadido a tu bolsa'
-                          : `Añadir combo (−${Math.round(customRate * 100)}%)`}
+                          ? '¡Combo agregado!'
+                          : `Llevar mi combo (−${Math.round(customRate * 100)}%)`}
                     </button>
                   </div>
                 </div>

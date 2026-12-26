@@ -7,9 +7,9 @@ import dymatizeIso100Img from '../assets/images/real/dymatize-iso100.png';
 import isopureZeroCarbImg from '../assets/images/real/isopure-zero-carb.png';
 import c4OriginalImg from '../assets/images/real/c4-original.png';
 import ghostLegendImg from '../assets/images/real/ghost-legend.webp';
-import onGoldPreImg from '../assets/images/real/on-gold-preworkout.jpg';
+import onGoldPreImg from '../assets/images/real/on-gold-preworkout.png';
 import electrolitBottleImg from '../assets/images/real/electrolit-bottle.png';
-import nowMagnesiumImg from '../assets/images/real/now-magnesium-glycinate.jpg';
+import nowMagnesiumImg from '../assets/images/real/now-magnesium-glycinate.png';
 import nordicOmegaImg from '../assets/images/real/nordic-omega3.jpg';
 import onZmaImg from '../assets/images/real/on-zma.png';
 import comboWheyCreatineImg from '../assets/images/real/combo-whey-creatine.png';
@@ -24,12 +24,19 @@ export const STUDIO_IMAGE_MAP: Record<string, string> = {
   '/images/real/c4-original.png': c4OriginalImg,
   '/images/real/ghost-legend.webp': ghostLegendImg,
   '/images/real/on-gold-preworkout.jpg': onGoldPreImg,
+  '/images/real/on-gold-preworkout.png': onGoldPreImg,
   '/images/real/electrolit-bottle.png': electrolitBottleImg,
   '/images/real/now-magnesium-glycinate.jpg': nowMagnesiumImg,
+  '/images/real/now-magnesium-glycinate.png': nowMagnesiumImg,
   '/images/real/nordic-omega3.jpg': nordicOmegaImg,
   '/images/real/on-zma.png': onZmaImg,
   '/images/real/combo-whey-creatine.png': comboWheyCreatineImg,
 };
+
+const WHITE_BG_JPGS = new Set([
+  '/images/real/dymatize-creatine.jpg',
+  '/images/real/nordic-omega3.jpg',
+]);
 
 interface ProductVisualProps {
   src: string;
@@ -53,11 +60,12 @@ export function ProductVisual({
   const [hasError, setHasError] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const resolvedSrc = STUDIO_IMAGE_MAP[src] ?? src;
+  const needsMultiply = WHITE_BG_JPGS.has(src);
 
   if (hasError || !resolvedSrc) {
     return (
       <div
-        className={`relative flex items-center justify-center bg-[#F5F2EB] text-xs text-[#57534E] select-none ${className}`}
+        className={`relative flex items-center justify-center bg-[#F4F5F7] text-xs text-[#555B66] select-none ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -70,7 +78,7 @@ export function ProductVisual({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#F5F2EB] ${className}`}>
+    <div className={`relative overflow-hidden ${className}`}>
       <img
         src={resolvedSrc}
         alt={alt}
@@ -78,9 +86,9 @@ export function ProductVisual({
         loading={priority ? 'eager' : 'lazy'}
         onLoad={() => setLoaded(true)}
         onError={() => setHasError(true)}
-        className={`h-full w-full object-contain object-center mix-blend-multiply transition-[transform,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          loaded ? 'opacity-100' : 'opacity-0'
-        } ${imageClassName}`}
+        className={`h-full w-full object-contain object-center transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          needsMultiply ? 'mix-blend-multiply' : ''
+        } ${loaded ? 'opacity-100' : 'opacity-0'} ${imageClassName}`}
       />
     </div>
   );

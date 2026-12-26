@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Flame, ShoppingBag, Zap } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogSection } from './components/CatalogSection';
 import { Footer } from './components/Footer';
@@ -9,6 +10,7 @@ import { ReviewsAndFaq } from './components/ReviewsAndFaq';
 import { StackBuilder } from './components/StackBuilder';
 import { FAQ_ITEMS, PRODUCTS } from './data/products';
 import type { CartItem, CatalogFilter, Product, ProductVariant } from './types/store';
+import { formatDop } from './utils/format';
 
 const CART_STORAGE_KEY = 'kinetix_cart_v3';
 
@@ -50,10 +52,22 @@ export default function App() {
     []
   );
 
-  const totalCartCount = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
-    [cartItems]
-  );
+  const comboStats = useMemo(() => {
+    const totalUnits = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    const distinctProducts = new Set(cartItems.map((item) => item.productId)).size;
+    const hasStack = cartItems.some((item) => item.fromStack);
+    const subtotal = cartItems.reduce((sum, item) => sum + item.unitPriceDop * item.quantity, 0);
+
+    let discountPct = 0;
+    if (distinctProducts >= 3 || (hasStack && totalUnits >= 3)) {
+      discountPct = 15;
+    } else if (distinctProducts === 2 || (hasStack && totalUnits >= 2)) {
+      discountPct = 10;
+    }
+
+    const totalAfterDiscount = subtotal - Math.round((subtotal * discountPct) / 100);
+    return { totalUnits, distinctProducts, discountPct, totalAfterDiscount };
+  }, [cartItems]);
 
   const upsertCartItems = (
     entries: {
@@ -151,9 +165,10 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2EB] text-[#161513]">
+    <div className="min-h-screen bg-[#F1F2F4] text-[#0B0D10]">
       <Navbar
-        cartCount={totalCartCount}
+        cartCount={comboStats.totalUnits}
+        comboTierDiscount={comboStats.discountPct}
         onOpenCart={() => setIsCartOpen(true)}
       />
 
@@ -167,8 +182,10 @@ export default function App() {
 
         <CatalogSection
           products={PRODUCTS}
+          cartItems={cartItems}
           activeFilter={catalogFilter}
           onFilterChange={setCatalogFilter}
+          onOpenCart={() => setIsCartOpen(true)}
           onAddToCart={handleAddSingleProduct}
         />
 
@@ -181,6 +198,39 @@ export default function App() {
       </main>
 
       <Footer />
+
+      {/* Live Floating Urban Combo Dock (appears as soon as shopper adds 1+ product) */}
+      {comboStats.totalUnits > 0 && !isCartOpen && (
+        <div className="kx-scale-in pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            className="pointer-events-auto flex items-center gap-3 rounded-full border border-[#C8FF00]/40 bg-[#0B0D10]/95 py-2.5 pr-3 pl-4 text-[#F4F5F7] shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C8FF00] text-[#0B0D10]">
+              {comboStats.discountPct >= 15 ? (
+                <Flame className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              ) : (
+                <Zap className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              )}
+            </span>
+            <div className="text-left">
+              <p className="font-mono text-[10.5px] font-bold tracking-[0.06em] text-[#C8FF00] uppercase">
+                {comboStats.discountPct === 0 && 'SUMA 1 MÁS PARA COMBO −10%'}
+                {comboStats.discountPct === 10 && 'COMBO −10% ACTIVO · SUMA 1 MÁS PARA −15%'}
+                {comboStats.discountPct >= 15 && '🔥 COMBO MÁXIMO −15% ACTIVO'}
+              </p>
+              <p className="font-mono text-xs font-bold tabular-nums text-[#F4F5F7]">
+                {comboStats.totalUnits} prod · {formatDop(comboStats.totalAfterDiscount)}
+              </p>
+            </div>
+            <span className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-full bg-[#C8FF00] px-3.5 font-mono text-[11px] font-bold text-[#0B0D10] uppercase">
+              <ShoppingBag className="h-3 w-3" aria-hidden="true" />
+              Abrir
+            </span>
+          </button>
+        </div>
+      )}
 
       <CartDrawer
         isOpen={isCartOpen}

@@ -10,6 +10,7 @@ import {
   Trash2,
   Truck,
   X,
+  Zap,
 } from 'lucide-react';
 import type { CartItem, CheckoutFormData, Product, ProductVariant } from '../types/store';
 import {
@@ -246,54 +247,47 @@ export function CartDrawer({
   };
 
   const upsellSuggestions = useMemo(() => {
-    if (summary.qualifiesFreeShipping) return [];
+    if (summary.qualifiesFreeShipping && summary.stackRate >= 0.15) return [];
     const inCart = new Set(items.map((item) => item.productId));
     const remaining = summary.remainingForFreeShipping;
     return upsellProducts
       .filter((product) => !inCart.has(product.id))
       .map((product) => {
         const sorted = [...product.variants].sort((a, b) => a.priceDop - b.priceDop);
-        const variant = sorted.find((v) => v.priceDop >= remaining) ?? sorted[sorted.length - 1]!;
-        return { product, variant, covers: variant.priceDop >= remaining };
+        const variant = sorted.find((v) => v.priceDop >= remaining) ?? sorted[0]!;
+        return { product, variant };
       })
-      .sort((a, b) =>
-        a.covers === b.covers
-          ? a.variant.priceDop - b.variant.priceDop
-          : a.covers
-            ? -1
-            : 1
-      )
       .slice(0, 2);
-  }, [items, upsellProducts, summary.qualifiesFreeShipping, summary.remainingForFreeShipping]);
+  }, [items, upsellProducts, summary.qualifiesFreeShipping, summary.remainingForFreeShipping, summary.stackRate]);
 
   if (!rendered) return null;
 
   return (
     <div
-      className={`${closing ? 'kx-fade-out' : 'kx-fade-in'} fixed inset-0 z-50 flex justify-end bg-[#161513]/60 backdrop-blur-xs`}
+      className={`${closing ? 'kx-fade-out' : 'kx-fade-in'} fixed inset-0 z-50 flex justify-end bg-[#0B0D10]/70 backdrop-blur-xs`}
       role="dialog"
       aria-modal="true"
       aria-label="Bolsa de compras KINETIX"
       onClick={onClose}
     >
       <div
-        className={`${closing ? 'kx-slide-out-right' : 'kx-slide-in-right'} flex h-full w-full max-w-[460px] flex-col border-l border-[#E4DFD4] bg-[#FFFFFF] shadow-2xl`}
+        className={`${closing ? 'kx-slide-out-right' : 'kx-slide-in-right'} flex h-full w-full max-w-[460px] flex-col border-l border-[#DFE2E8] bg-[#FFFFFF] shadow-2xl`}
         onClick={(event) => event.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E4DFD4] px-5 py-4 sm:px-6">
+        {/* Urban Dark Drawer Header */}
+        <div className="flex items-center justify-between bg-[#0B0D10] px-5 py-4 text-[#F4F5F7] sm:px-6">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="h-4 w-4 text-[#B85A34]" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#161513]">
+            <ShoppingBag className="h-4 w-4 text-[#C8FF00]" aria-hidden="true" />
+            <h2 className="kx-display text-2xl tracking-[0.04em]">
               {checkoutMode === 'confirmed'
-                ? 'Pedido confirmado'
+                ? 'PEDIDO CONFIRMADO'
                 : checkoutMode === 'form'
-                  ? 'Datos de entrega en RD'
-                  : 'Tu bolsa'}
+                  ? 'ENTREGA EN RD'
+                  : 'TU BOLSA / COMBO'}
             </h2>
             {checkoutMode !== 'confirmed' && (
-              <span className="font-mono text-xs tabular-nums text-[#57534E]">
-                ({summary.totalUnits})
+              <span className="rounded-full bg-[#C8FF00] px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-[#0B0D10]">
+                {summary.totalUnits}
               </span>
             )}
           </div>
@@ -307,31 +301,31 @@ export function CartDrawer({
               onClose();
             }}
             aria-label="Cerrar bolsa"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E4DFD4] text-[#161513] transition-colors hover:bg-[#F5F2EB]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-[#F4F5F7] transition-colors hover:bg-white/10"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Free Shipping Progress Bar */}
+        {/* Free Shipping + Combo Progress Bar */}
         {items.length > 0 && checkoutMode !== 'confirmed' && (
-          <div className="border-b border-[#E4DFD4] bg-[#F5F2EB] px-5 py-3.5 sm:px-6">
+          <div className="border-b border-[#DFE2E8] bg-[#14171F] px-5 py-3.5 text-[#F4F5F7] sm:px-6">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#161513]">
-                <Truck className="h-3.5 w-3.5 text-[#B85A34]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <Truck className="h-3.5 w-3.5 text-[#C8FF00]" aria-hidden="true" />
                 {summary.qualifiesFreeShipping ? (
-                  <span className="text-[#B85A34]">Envío gratis desbloqueado en RD</span>
+                  <span className="text-[#C8FF00]">Envío gratis desbloqueado en RD</span>
                 ) : (
                   <span>
                     Te faltan{' '}
-                    <strong className="font-mono tabular-nums">
+                    <strong className="font-mono text-[#C8FF00] tabular-nums">
                       {formatDop(summary.remainingForFreeShipping)}
                     </strong>{' '}
                     para envío gratis
                   </span>
                 )}
               </span>
-              <span className="font-mono text-[11px] tabular-nums text-[#57534E]">
+              <span className="font-mono text-[11px] font-bold tabular-nums text-[#C8FF00]">
                 {summary.shippingProgress}%
               </span>
             </div>
@@ -341,11 +335,11 @@ export function CartDrawer({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label="Progreso hacia envío gratis desde RD$3,500"
-              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DDD7CB]"
+              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
             >
               <div
                 style={{ width: `${summary.shippingProgress}%` }}
-                className="h-full rounded-full bg-[#B85A34] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="h-full rounded-full bg-[#C8FF00] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
             </div>
           </div>
@@ -355,39 +349,39 @@ export function CartDrawer({
         <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
           {checkoutMode === 'confirmed' && confirmedOrder ? (
             <div className="py-6">
-              <div className="flex items-center gap-3 text-[#B85A34]">
-                <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-3 text-[#0B0D10]">
+                <CheckCircle2 className="h-7 w-7 shrink-0 text-[#FF441F]" aria-hidden="true" />
                 <div>
-                  <p className="font-mono text-xs tabular-nums">
-                    Pedido {confirmedOrder.orderNumber}
+                  <p className="font-mono text-xs font-bold tabular-nums text-[#FF441F]">
+                    ORDEN {confirmedOrder.orderNumber}
                   </p>
-                  <h3 className="text-lg font-bold text-[#161513]">
-                    Solicitud registrada con éxito
+                  <h3 className="text-lg font-bold text-[#0B0D10]">
+                    Pedido registrado con éxito
                   </h3>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#57534E]">
+              <p className="mt-4 text-sm leading-relaxed text-[#555B66]">
                 Registramos tu entrega para{' '}
-                <strong className="text-[#161513]">{formData.fullName}</strong> en{' '}
-                <strong className="text-[#161513]">{formData.city}</strong>. Envía tu referencia por
-                WhatsApp para coordinar la hora exacta de despacho.
+                <strong className="text-[#0B0D10]">{formData.fullName}</strong> en{' '}
+                <strong className="text-[#0B0D10]">{formData.city}</strong>. Envía tu confirmación
+                por WhatsApp para despachar tu orden hoy mismo.
               </p>
 
-              <dl className="mt-6 divide-y divide-[#E4DFD4] border-y border-[#E4DFD4] text-sm">
+              <dl className="mt-6 divide-y divide-[#ECEDF1] border-y border-[#ECEDF1] text-sm">
                 <div className="flex justify-between py-3">
-                  <dt className="text-[#57534E]">Número de orden</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#161513]">
+                  <dt className="text-[#555B66]">Número de orden</dt>
+                  <dd className="font-mono font-bold tabular-nums text-[#0B0D10]">
                     {confirmedOrder.orderNumber}
                   </dd>
                 </div>
                 <div className="flex justify-between py-3">
-                  <dt className="text-[#57534E]">Modalidad de pago</dt>
-                  <dd className="text-[#161513]">{confirmedOrder.paymentLabel}</dd>
+                  <dt className="text-[#555B66]">Pago</dt>
+                  <dd className="font-medium text-[#0B0D10]">{confirmedOrder.paymentLabel}</dd>
                 </div>
                 <div className="flex justify-between py-3">
-                  <dt className="text-[#57534E]">Total confirmado</dt>
-                  <dd className="font-mono font-bold tabular-nums text-[#B85A34]">
+                  <dt className="text-[#555B66]">Total confirmado</dt>
+                  <dd className="font-mono font-bold tabular-nums text-[#FF441F]">
                     {formatDop(confirmedOrder.totalDop)}
                   </dd>
                 </div>
@@ -398,10 +392,10 @@ export function CartDrawer({
                   href={confirmedOrder.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#B85A34] px-5 text-sm font-semibold text-[#F5F2EB] transition-colors hover:bg-[#9E4A28]"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C8FF00] px-5 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-colors hover:bg-[#D8FF42]"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>Enviar confirmación por WhatsApp</span>
+                  <span>Confirmar despacho por WhatsApp</span>
                 </a>
                 <button
                   type="button"
@@ -410,33 +404,33 @@ export function CartDrawer({
                     setConfirmedOrder(null);
                     onClose();
                   }}
-                  className="flex h-11 w-full items-center justify-center rounded-full border border-[#E4DFD4] text-sm font-medium text-[#161513] hover:bg-[#F5F2EB]"
+                  className="flex h-11 w-full items-center justify-center rounded-full border border-[#DFE2E8] text-sm font-semibold text-[#0B0D10] hover:bg-[#F1F2F4]"
                 >
-                  Seguir explorando
+                  Seguir viendo productos
                 </button>
               </div>
             </div>
           ) : items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-              <ShoppingBag className="h-8 w-8 text-[#8C877E]" aria-hidden="true" />
-              <p className="mt-4 text-base font-semibold text-[#161513]">Tu bolsa está vacía</p>
-              <p className="mt-1.5 max-w-[28ch] text-sm text-[#57534E]">
-                Agrega una creatina o elige un combo para ahorrar hasta 15% y activar envío gratis.
+              <ShoppingBag className="h-10 w-10 text-[#8D94A2]" aria-hidden="true" />
+              <p className="kx-display mt-4 text-3xl text-[#0B0D10]">TU BOLSA ESTÁ VACÍA</p>
+              <p className="mt-1.5 max-w-[28ch] text-sm text-[#555B66]">
+                Combina 2 productos para −10% o 3 productos para −15% automático + envío gratis.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                 <a
                   href="#catalogo"
                   onClick={onClose}
-                  className="inline-flex h-10 items-center rounded-full bg-[#B85A34] px-5 text-xs font-semibold text-[#F5F2EB] hover:bg-[#9E4A28]"
+                  className="inline-flex h-10 items-center rounded-full bg-[#0B0D10] px-5 font-mono text-xs font-bold text-[#C8FF00] uppercase hover:bg-[#1E222B]"
                 >
                   Ver catálogo
                 </a>
                 <a
                   href="#stack"
                   onClick={onClose}
-                  className="inline-flex h-10 items-center rounded-full border border-[#DDD7CB] px-5 text-xs font-semibold text-[#161513] hover:bg-[#F5F2EB]"
+                  className="inline-flex h-10 items-center rounded-full bg-[#C8FF00] px-5 font-mono text-xs font-bold text-[#0B0D10] uppercase hover:bg-[#D8FF42]"
                 >
-                  Ver combos −15%
+                  Combos −15%
                 </a>
               </div>
             </div>
@@ -445,13 +439,13 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={() => setCheckoutMode('cart')}
-                className="text-xs font-medium text-[#B85A34] underline underline-offset-4"
+                className="font-mono text-xs font-bold text-[#FF441F] uppercase underline underline-offset-4"
               >
-                Volver a tu bolsa
+                ← Volver a tu bolsa
               </button>
 
               <div>
-                <label htmlFor="checkout-name" className="block text-xs font-medium text-[#161513]">
+                <label htmlFor="checkout-name" className="block text-xs font-bold text-[#0B0D10]">
                   Nombre completo *
                 </label>
                 <input
@@ -461,12 +455,12 @@ export function CartDrawer({
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   placeholder="Ej. Rafael Mendoza"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-[#E4DFD4] bg-[#FFFFFF] px-3 text-sm text-[#161513] focus:border-[#B85A34] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 text-sm text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="checkout-phone" className="block text-xs font-medium text-[#161513]">
+                <label htmlFor="checkout-phone" className="block text-xs font-bold text-[#0B0D10]">
                   Teléfono / WhatsApp (RD) *
                 </label>
                 <input
@@ -476,19 +470,19 @@ export function CartDrawer({
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="Ej. 809-555-0192"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-[#E4DFD4] bg-[#FFFFFF] px-3 font-mono text-sm text-[#161513] focus:border-[#B85A34] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 font-mono text-sm text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="checkout-city" className="block text-xs font-medium text-[#161513]">
+                <label htmlFor="checkout-city" className="block text-xs font-bold text-[#0B0D10]">
                   Ciudad / Provincia
                 </label>
                 <select
                   id="checkout-city"
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-[#E4DFD4] bg-[#FFFFFF] px-3 text-sm text-[#161513] focus:border-[#B85A34] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 text-sm text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none"
                 >
                   {RD_CITIES.map((city) => (
                     <option key={city} value={city}>
@@ -501,7 +495,7 @@ export function CartDrawer({
               <div>
                 <label
                   htmlFor="checkout-address"
-                  className="block text-xs font-medium text-[#161513]"
+                  className="block text-xs font-bold text-[#0B0D10]"
                 >
                   Sector y dirección de entrega *
                 </label>
@@ -512,12 +506,12 @@ export function CartDrawer({
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Ej. Piantini, Calle Roberto Pastoriza #112, Apt 4B"
-                  className="mt-1.5 w-full rounded-lg border border-[#E4DFD4] bg-[#FFFFFF] p-3 text-sm text-[#161513] focus:border-[#B85A34] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] p-3 text-sm text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none"
                 />
               </div>
 
               <div>
-                <span className="block text-xs font-medium text-[#161513]">Método de pago</span>
+                <span className="block text-xs font-bold text-[#0B0D10]">Método de pago</span>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {(
                     [
@@ -529,10 +523,10 @@ export function CartDrawer({
                       key={method.id}
                       type="button"
                       onClick={() => setFormData({ ...formData, paymentMethod: method.id })}
-                      className={`h-10 rounded-lg border text-xs font-semibold transition-colors ${
+                      className={`h-10 rounded-lg border text-xs font-bold transition-colors ${
                         formData.paymentMethod === method.id
-                          ? 'border-[#B85A34] bg-[#B85A34]/10 text-[#B85A34]'
-                          : 'border-[#E4DFD4] text-[#57534E] hover:text-[#161513]'
+                          ? 'border-[#0B0D10] bg-[#0B0D10] text-[#C8FF00]'
+                          : 'border-[#DFE2E8] text-[#555B66] hover:text-[#0B0D10]'
                       }`}
                     >
                       {method.label}
@@ -548,7 +542,7 @@ export function CartDrawer({
               )}
             </form>
           ) : (
-            <ul className="divide-y divide-[#ECE7DC]">
+            <ul className="divide-y divide-[#ECEDF1]">
               {items.map((item) => (
                 <li key={item.key} className="flex gap-4 py-4 first:pt-0">
                   <ProductVisual
@@ -556,23 +550,22 @@ export function CartDrawer({
                     alt={item.name}
                     label={item.name}
                     sizeLabel={item.sizeLabel}
-                    className="h-20 w-20 shrink-0 rounded-xl border border-[#ECE7DC] bg-[#F5F2EB] p-1"
-                    imageClassName="!object-contain"
+                    className="h-20 w-20 shrink-0 rounded-xl border border-[#ECEDF1] bg-[#F4F5F7] p-1.5"
                   />
 
                   <div className="flex flex-1 flex-col justify-between">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold leading-snug text-[#161513]">
+                        <p className="text-sm font-bold leading-snug text-[#0B0D10]">
                           {item.name}
                         </p>
-                        <p className="mt-0.5 font-mono text-xs tabular-nums text-[#57534E]">
+                        <p className="mt-0.5 font-mono text-xs tabular-nums text-[#555B66]">
                           {item.sizeLabel} · {item.flavor}
                         </p>
                         {item.isSubscription && (
-                          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#B85A34]/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B85A34]">
+                          <span className="mt-1 inline-flex items-center gap-1 rounded bg-[#0B0D10] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C8FF00]">
                             <RefreshCw className="h-2.5 w-2.5" aria-hidden="true" />
-                            Mensual −15%
+                            MENSUAL −15%
                           </span>
                         )}
                       </div>
@@ -580,36 +573,36 @@ export function CartDrawer({
                         type="button"
                         onClick={() => onRemoveItem(item.key)}
                         aria-label={`Eliminar ${item.name}`}
-                        className="p-1 text-[#8C877E] transition-colors hover:text-[#161513]"
+                        className="p-1 text-[#8D94A2] transition-colors hover:text-[#0B0D10]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
 
                     <div className="mt-3 flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center rounded-full border border-[#E4DFD4]">
+                      <div className="inline-flex items-center rounded-full border border-[#DFE2E8]">
                         <button
                           type="button"
                           onClick={() => onUpdateQuantity(item.key, -1)}
                           aria-label={`Disminuir cantidad de ${item.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center text-[#161513] hover:bg-[#F5F2EB]"
+                          className="inline-flex h-8 w-8 items-center justify-center text-[#0B0D10] hover:bg-[#F1F2F4]"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="w-8 text-center font-mono text-xs font-semibold tabular-nums text-[#161513]">
+                        <span className="w-8 text-center font-mono text-xs font-bold tabular-nums text-[#0B0D10]">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => onUpdateQuantity(item.key, 1)}
                           aria-label={`Aumentar cantidad de ${item.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center text-[#161513] hover:bg-[#F5F2EB]"
+                          className="inline-flex h-8 w-8 items-center justify-center text-[#0B0D10] hover:bg-[#F1F2F4]"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
                       </div>
 
-                      <p className="font-mono text-sm font-semibold tabular-nums text-[#161513]">
+                      <p className="font-mono text-sm font-bold tabular-nums text-[#0B0D10]">
                         {formatDop(item.unitPriceDop * item.quantity)}
                       </p>
                     </div>
@@ -623,14 +616,14 @@ export function CartDrawer({
           {checkoutMode === 'cart' && items.length > 0 && (
             <form
               onSubmit={handleApplyCoupon}
-              className="mt-5 rounded-xl border border-[#E4DFD4] bg-[#F5F2EB] p-3.5"
+              className="mt-5 rounded-xl border border-[#DFE2E8] bg-[#F4F5F7] p-3.5"
             >
               <label
                 htmlFor="kinetix-coupon"
-                className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-[#57534E] uppercase"
+                className="flex items-center gap-1.5 font-mono text-[10.5px] font-bold tracking-[0.06em] text-[#0B0D10] uppercase"
               >
-                <Tag className="h-3 w-3 text-[#B85A34]" aria-hidden="true" />
-                Código promocional (Primera compra: KINETIX10)
+                <Tag className="h-3 w-3 text-[#FF441F]" aria-hidden="true" />
+                Cupón 1ra compra: KINETIX10 (−10%)
               </label>
               <div className="mt-2 flex gap-2">
                 <input
@@ -639,17 +632,17 @@ export function CartDrawer({
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder="KINETIX10"
-                  className="h-9 flex-1 rounded-full border border-[#DDD7CB] bg-[#FFFFFF] px-3.5 font-mono text-xs text-[#161513] uppercase placeholder:text-[#8C877E] focus:border-[#B85A34] focus:outline-none"
+                  className="h-9 flex-1 rounded-full border border-[#DFE2E8] bg-[#FFFFFF] px-3.5 font-mono text-xs font-bold text-[#0B0D10] uppercase placeholder:text-[#8D94A2] focus:border-[#0B0D10] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="h-9 rounded-full bg-[#161513] px-4 text-xs font-semibold text-[#F5F2EB] transition-colors hover:bg-[#B85A34] active:scale-[0.97]"
+                  className="h-9 rounded-full bg-[#0B0D10] px-4 font-mono text-xs font-bold text-[#C8FF00] uppercase transition-colors hover:bg-[#1E222B] active:scale-[0.97]"
                 >
                   Aplicar
                 </button>
               </div>
               {couponApplied && (
-                <p className="mt-1.5 font-mono text-[11px] font-medium text-[#B85A34]">
+                <p className="mt-1.5 font-mono text-[11px] font-bold text-[#FF441F]">
                   Cupón KINETIX10 activo (−10% aplicado).
                 </p>
               )}
@@ -661,34 +654,32 @@ export function CartDrawer({
             </form>
           )}
 
-          {/* 1-Click Free-Shipping Upsell */}
+          {/* 1-Click Combo / Free-Shipping Upsell */}
           {checkoutMode === 'cart' && items.length > 0 && upsellSuggestions.length > 0 && (
             <section
-              aria-label="Completa tu envío gratis"
-              className="mt-5 rounded-xl border border-[#B85A34]/25 bg-[#B85A34]/[0.05] p-4"
+              aria-label="Completa tu combo"
+              className="mt-5 rounded-xl border border-[#0B0D10] bg-[#0B0D10] p-4 text-[#F4F5F7]"
             >
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-[#B85A34]">
-                <Truck className="h-3.5 w-3.5" aria-hidden="true" />
-                Completa tu envío gratis con 1 clic
+              <p className="flex items-center gap-1.5 font-mono text-xs font-bold text-[#C8FF00] uppercase">
+                <Zap className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                {summary.stackRate < 0.15
+                  ? 'Suma 1 producto más y sube tu descuento de combo'
+                  : 'Completa tu envío gratis con 1 clic'}
               </p>
               <ul className="mt-3 space-y-2.5">
-                {upsellSuggestions.map(({ product, variant, covers }) => (
+                {upsellSuggestions.map(({ product, variant }) => (
                   <li key={product.id} className="flex items-center gap-3">
                     <ProductVisual
                       src={product.image}
                       alt={product.name}
                       label={product.name}
                       sizeLabel={variant.sizeLabel}
-                      className="h-12 w-12 shrink-0 rounded-lg border border-[#ECE7DC] bg-[#F5F2EB] p-0.5"
-                      imageClassName="!object-contain"
+                      className="h-12 w-12 shrink-0 rounded-lg bg-[#F4F5F7] p-1"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[#161513]">
-                        {product.name}
-                      </p>
-                      <p className="font-mono text-[11px] tabular-nums text-[#57534E]">
+                      <p className="truncate text-xs font-bold text-[#F4F5F7]">{product.name}</p>
+                      <p className="font-mono text-[11px] tabular-nums text-[#A6ACB8]">
                         {variant.sizeLabel} · {formatDop(variant.priceDop)}
-                        {covers ? ' · desbloquea envío' : ''}
                       </p>
                     </div>
                     <button
@@ -696,10 +687,10 @@ export function CartDrawer({
                       onClick={() =>
                         onAddUpsell(product, variant, product.flavors[0] ?? 'Sin Sabor')
                       }
-                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#161513] px-3 text-xs font-semibold text-[#F5F2EB] transition-colors hover:bg-[#B85A34] active:scale-[0.97]"
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#C8FF00] px-3 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-colors hover:bg-[#D8FF42] active:scale-[0.96]"
                     >
                       <Plus className="h-3 w-3" aria-hidden="true" />
-                      Añadir
+                      Sumar
                     </button>
                   </li>
                 ))}
@@ -710,37 +701,37 @@ export function CartDrawer({
 
         {/* Sticky Footer Totals & CTAs */}
         {items.length > 0 && checkoutMode !== 'confirmed' && (
-          <div className="border-t border-[#E4DFD4] bg-[#F5F2EB] px-5 py-5 sm:px-6">
+          <div className="border-t border-[#DFE2E8] bg-[#F4F5F7] px-5 py-5 sm:px-6">
             <dl className="space-y-2 text-xs sm:text-sm">
-              <div className="flex justify-between text-[#57534E]">
+              <div className="flex justify-between text-[#555B66]">
                 <dt>Subtotal</dt>
                 <dd className="font-mono tabular-nums">{formatDop(summary.subtotalDop)}</dd>
               </div>
               {summary.stackDiscountDop > 0 && (
-                <div className="flex justify-between text-[#B85A34]">
+                <div className="flex justify-between font-bold text-[#FF441F]">
                   <dt>Descuento Combo (−{Math.round(summary.stackRate * 100)}%)</dt>
-                  <dd className="font-mono font-semibold tabular-nums">
+                  <dd className="font-mono tabular-nums">
                     −{formatDop(summary.stackDiscountDop)}
                   </dd>
                 </div>
               )}
               {summary.couponDiscountDop > 0 && (
-                <div className="flex justify-between text-[#B85A34]">
+                <div className="flex justify-between font-bold text-[#FF441F]">
                   <dt>Cupón KINETIX10 (−10%)</dt>
-                  <dd className="font-mono font-semibold tabular-nums">
+                  <dd className="font-mono tabular-nums">
                     −{formatDop(summary.couponDiscountDop)}
                   </dd>
                 </div>
               )}
-              <div className="flex justify-between text-[#57534E]">
+              <div className="flex justify-between text-[#555B66]">
                 <dt>Envío en RD</dt>
-                <dd className="font-mono tabular-nums">
+                <dd className="font-mono font-semibold tabular-nums text-[#0B0D10]">
                   {summary.shippingDop === 0 ? 'Gratis' : formatDop(summary.shippingDop)}
                 </dd>
               </div>
-              <div className="flex items-baseline justify-between border-t border-[#DDD7CB] pt-2.5">
-                <dt className="font-semibold text-[#161513]">Total estimado</dt>
-                <dd className="font-mono text-lg font-bold tabular-nums text-[#161513]">
+              <div className="flex items-baseline justify-between border-t border-[#DFE2E8] pt-2.5">
+                <dt className="font-bold text-[#0B0D10]">Total a pagar</dt>
+                <dd className="font-mono text-xl font-bold tabular-nums text-[#0B0D10]">
                   {formatDop(summary.finalTotalDop)}
                 </dd>
               </div>
@@ -751,7 +742,7 @@ export function CartDrawer({
                 <button
                   type="submit"
                   form="kinetix-checkout-form"
-                  className="flex h-11 w-full items-center justify-center rounded-full bg-[#161513] px-4 text-sm font-semibold text-[#F5F2EB] transition-all duration-150 hover:bg-[#2A2825] active:scale-[0.98]"
+                  className="flex h-11 w-full items-center justify-center rounded-full bg-[#0B0D10] px-4 font-mono text-xs font-bold text-[#C8FF00] uppercase transition-all duration-150 hover:bg-[#1E222B] active:scale-[0.98]"
                 >
                   Confirmar pedido ({formatDop(summary.finalTotalDop)})
                 </button>
@@ -759,7 +750,7 @@ export function CartDrawer({
                 <button
                   type="button"
                   onClick={() => setCheckoutMode('form')}
-                  className="flex h-11 w-full items-center justify-center rounded-full border border-[#161513] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#161513] transition-all duration-150 hover:bg-[#161513] hover:text-[#F5F2EB] active:scale-[0.98]"
+                  className="flex h-11 w-full items-center justify-center rounded-full border border-[#0B0D10] bg-[#FFFFFF] px-4 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-all duration-150 hover:bg-[#0B0D10] hover:text-[#F4F5F7] active:scale-[0.98]"
                 >
                   Checkout rápido (Contra entrega / Transferencia)
                 </button>
@@ -769,10 +760,10 @@ export function CartDrawer({
                 href={whatsappDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#B85A34] px-4 text-sm font-semibold text-[#F5F2EB] transition-all duration-150 hover:bg-[#9E4A28] active:scale-[0.98]"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C8FF00] px-4 font-mono text-xs font-bold text-[#0B0D10] uppercase transition-all duration-150 hover:bg-[#D8FF42] active:scale-[0.98]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Finalizar pedido por WhatsApp</span>
+                <span>Pedir directo por WhatsApp</span>
               </a>
             </div>
           </div>

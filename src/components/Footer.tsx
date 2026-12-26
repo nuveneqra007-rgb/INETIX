@@ -4,51 +4,51 @@ import { KxMark } from './Navbar';
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#161513] pt-16 pb-10 text-[#A8A298]">
+    <footer className="kx-urban-grid relative overflow-hidden border-t border-white/10 bg-[#0B0D10] pt-16 pb-10 text-[#9BA2B0]">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5">
             <a
               href="#inicio"
-              className="inline-flex items-center gap-2.5 text-[#F5F2EB]"
+              className="inline-flex items-center gap-2.5 text-[#F4F5F7]"
               aria-label="KINETIX — volver arriba"
             >
-              <KxMark variant="light" className="h-8 w-8" />
-              <span className="text-[16px] font-bold tracking-[0.2em]">KINETIX</span>
+              <KxMark variant="dark" className="h-9 w-9" />
+              <span className="kx-display text-[28px] tracking-[0.08em]">KINETIX</span>
             </a>
-            <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-[#B5B0A6]">
-              Tienda de suplementación deportiva original en República Dominicana. Creatinas,
-              proteínas, pre-entrenos y recuperación con envío rápido 24–48 h.
+            <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-[#A6ACB8]">
+              Suplementación deportiva multi-marca 100% original en República Dominicana. Combina
+              creatina, proteína y pre-entreno con hasta 15% de ahorro directo.
             </p>
-            <p className="mt-4 font-mono text-[11px] tracking-[0.06em] text-[#E07A52]">
-              Santo Domingo, DN · Despacho 24–48 h a todo el país
+            <p className="mt-4 font-mono text-[11px] font-bold tracking-[0.06em] text-[#C8FF00] uppercase">
+              Santo Domingo, DN · Despacho 24–48 h a todo RD
             </p>
           </div>
 
           {/* Navigation Column */}
           <div className="md:col-span-3">
-            <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#F5F2EB] uppercase">
-              Tienda
+            <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#F4F5F7] uppercase">
+              Explorar
             </p>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <a href="#objetivos" className="transition-colors hover:text-[#F5F2EB]">
-                  Objetivos
+                <a href="#objetivos" className="transition-colors hover:text-[#C8FF00]">
+                  Entrena por objetivo
                 </a>
               </li>
               <li>
-                <a href="#catalogo" className="transition-colors hover:text-[#F5F2EB]">
-                  Catálogo
+                <a href="#catalogo" className="transition-colors hover:text-[#C8FF00]">
+                  Catálogo multi-marca
                 </a>
               </li>
               <li>
-                <a href="#stack" className="transition-colors hover:text-[#F5F2EB]">
-                  Combos (−15%)
+                <a href="#stack" className="transition-colors hover:text-[#C8FF00]">
+                  Arena de Combos (−15%)
                 </a>
               </li>
               <li>
-                <a href="#faq" className="transition-colors hover:text-[#F5F2EB]">
+                <a href="#faq" className="transition-colors hover:text-[#C8FF00]">
                   Envíos y preguntas
                 </a>
               </li>
@@ -57,17 +57,17 @@ export function Footer() {
 
           {/* Direct Support Column */}
           <div className="md:col-span-4">
-            <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#F5F2EB] uppercase">
-              Despacho &amp; Soporte RD
+            <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#F4F5F7] uppercase">
+              Pedidos &amp; Soporte RD
             </p>
             <div className="mt-4 space-y-3 text-xs leading-relaxed">
               <a
                 href={`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-                  'Hola KINETIX, tengo una consulta sobre los suplementos.'
+                  'Hola KINETIX, quiero asesoría para armar mi combo de suplementos.'
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-full border border-[#E07A52]/40 bg-[#E07A52]/12 px-4 py-2 font-mono text-xs font-medium tabular-nums text-[#E07A52] transition-colors hover:bg-[#B85A34] hover:text-[#F5F2EB]"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#C8FF00] px-4 py-2.5 font-mono text-xs font-bold tabular-nums text-[#0B0D10] transition-colors hover:bg-[#D8FF42]"
               >
                 <span>WhatsApp RD · +1 (809) 631-4386</span>
                 <ArrowUpRight
@@ -76,35 +76,35 @@ export function Footer() {
                 />
               </a>
               <p>
-                <span className="text-[#F5F2EB]">Pagos:</span> Contra entrega en Gran Santo Domingo
-                y transferencias (Popular, BHD, Banreservas).
+                <span className="font-semibold text-[#F4F5F7]">Pagos:</span> Contra entrega en Gran
+                Santo Domingo y transferencias (Popular, BHD, Banreservas).
               </p>
               <p>
-                <span className="text-[#F5F2EB]">Horario:</span> Lunes a Sábado, 8:30 a.m. – 6:00
-                p.m. AST.
+                <span className="font-semibold text-[#F4F5F7]">Horario:</span> Lunes a Sábado, 8:30
+                a.m. – 6:00 p.m. AST.
               </p>
             </div>
           </div>
         </div>
 
         {/* Responsible Nutritional Disclaimer */}
-        <div className="mt-12 border-t border-white/[0.08] pt-6 text-xs leading-relaxed text-[#8C877E]">
+        <div className="mt-12 border-t border-white/10 pt-6 text-xs leading-relaxed text-[#7D8494]">
           <p>
-            <strong className="font-medium text-[#B5B0A6]">Aviso nutricional responsable:</strong>{' '}
-            Los suplementos alimenticios están formulados para adultos sanos y no sustituyen una
+            <strong className="font-semibold text-[#A6ACB8]">Aviso nutricional:</strong> Los
+            suplementos deportivos están formulados para adultos sanos y no sustituyen una
             alimentación balanceada. Consulta a tu médico en caso de condición preexistente,
             embarazo o lactancia.
           </p>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-[#6E6A63]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-[#636A78]">
             <span>© {new Date().getFullYear()} KINETIX RD. Todos los derechos reservados.</span>
-            <span>100% ORIGINALES SELLADOS</span>
+            <span className="text-[#C8FF00]/80">100% MARCAS ORIGINALES SELLADAS</span>
           </div>
         </div>
 
-        {/* Subtle Monumental Watermark */}
+        {/* Monumental Urban Athletic Watermark */}
         <div
           aria-hidden="true"
-          className="mt-8 overflow-hidden border-t border-white/[0.06] pt-4 text-center font-sans text-[clamp(3.2rem,13vw,10.5rem)] font-bold tracking-[0.16em] whitespace-nowrap text-white/[0.035] select-none leading-none"
+          className="kx-display mt-8 overflow-hidden border-t border-white/[0.06] pt-4 text-center text-[clamp(4rem,16vw,13rem)] tracking-[0.08em] whitespace-nowrap text-white/[0.04] select-none"
         >
           KINETIX
         </div>
