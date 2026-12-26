@@ -1,134 +1,83 @@
 import { useState } from 'react';
-import creatine300Img from '../assets/images/creatine_300_1798133989158.jpg';
-import creatine500Img from '../assets/images/creatine_500_1798133988737.jpg';
-import wheyIsolateImg from '../assets/images/whey_isolate_1798133992366.jpg';
-import preworkoutImg from '../assets/images/preworkout_1798133990496.jpg';
-import electrolytesImg from '../assets/images/electrolytes_1798133993334.jpg';
+import creatine200Img from '../assets/images/creatine-200-mesh.jpg';
+import creatineProImg from '../assets/images/creatine-pro-reserve.jpg';
+import wheyIsolateImg from '../assets/images/whey-isolate-cfm.jpg';
+import preKineticImg from '../assets/images/pre-kinetic-clinical.jpg';
+import electrolytesImg from '../assets/images/electro-hydrate.jpg';
+import magnesiumImg from '../assets/images/magnesium-glycinate.jpg';
+import heroObsidianImg from '../assets/images/hero-creatine-obsidian.jpg';
+import heroEditorialImg from '../assets/images/editorial/01_hero_editorial_kinetix.jpg';
+import macroPowderImg from '../assets/images/editorial/02_macro_powder_200mesh.jpg';
+import athleteEditorialImg from '../assets/images/editorial/03_athlete_strength_editorial.jpg';
+import hydrationStoneImg from '../assets/images/editorial/04_lifestyle_hydration_stone.jpg';
+import recoveryNightImg from '../assets/images/editorial/05_lifestyle_recovery_night.jpg';
+import comboFamilyImg from '../assets/images/editorial/06_combo_family_pedestal.jpg';
 
-const STUDIO_IMAGE_MAP: Record<string, string> = {
-  '/images/creatine-300.webp': creatine300Img,
-  '/images/creatine-500.webp': creatine500Img,
-  '/images/whey-isolate.webp': wheyIsolateImg,
-  '/images/preworkout.webp': preworkoutImg,
-  '/images/electrolytes.webp': electrolytesImg,
+export const STUDIO_IMAGE_MAP: Record<string, string> = {
+  '/images/creatine-200-mesh.webp': creatine200Img,
+  '/images/creatine-pro-reserve.webp': creatineProImg,
+  '/images/whey-isolate-cfm.webp': wheyIsolateImg,
+  '/images/pre-kinetic-clinical.webp': preKineticImg,
+  '/images/electro-hydrate.webp': electrolytesImg,
+  '/images/magnesium-glycinate.webp': magnesiumImg,
+  '/images/hero-creatine-obsidian.webp': heroObsidianImg,
+  '/images/editorial/hero.jpg': heroEditorialImg,
+  '/images/editorial/macro-powder.jpg': macroPowderImg,
+  '/images/editorial/athlete.jpg': athleteEditorialImg,
+  '/images/editorial/hydration.jpg': hydrationStoneImg,
+  '/images/editorial/recovery-night.jpg': recoveryNightImg,
+  '/images/editorial/combo-family.jpg': comboFamilyImg,
 };
 
 interface ProductVisualProps {
   src: string;
   alt: string;
   label: string;
-  sublabel?: string;
   sizeLabel?: string;
   className?: string;
   priority?: boolean;
+  imageClassName?: string;
 }
 
 export function ProductVisual({
   src,
   alt,
   label,
-  sublabel = 'GRADO CLÍNICO',
   sizeLabel = '500g',
   className = '',
   priority = false,
+  imageClassName = '',
 }: ProductVisualProps) {
   const [hasError, setHasError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const resolvedSrc = STUDIO_IMAGE_MAP[src] ?? src;
 
   if (hasError || !resolvedSrc) {
     return (
       <div
-        className={`relative flex items-center justify-center bg-[#EFEFEA] select-none ${className}`}
+        className={`relative flex items-center justify-center bg-[#F5F2EB] text-xs text-[#57534E] select-none ${className}`}
         role="img"
         aria-label={alt}
       >
-        <svg
-          viewBox="0 0 280 220"
-          className="h-4/5 w-4/5 max-h-[210px] max-w-[260px]"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          {/* Subtle plinth */}
-          <rect x="44" y="182" width="192" height="10" rx="2" fill="#E2E2DC" />
-          {/* Lid */}
-          <rect x="92" y="34" width="96" height="22" rx="4" fill="#181A1F" />
-          <line x1="92" y1="45" x2="188" y2="45" stroke="#2D3139" strokeWidth="1" />
-          {/* Neck */}
-          <rect x="98" y="56" width="84" height="6" fill="#D9D9D2" />
-          {/* Canister Body */}
-          <rect
-            x="84"
-            y="62"
-            width="112"
-            height="120"
-            rx="8"
-            fill="#FFFFFF"
-            stroke="#D6D6CF"
-            strokeWidth="1.5"
-          />
-          {/* Clinical accent rule */}
-          <rect x="85" y="80" width="110" height="4" fill="#0F766E" />
-          {/* Minimal typography */}
-          <text
-            x="140"
-            y="108"
-            textAnchor="middle"
-            fill="#111214"
-            fontSize="12"
-            fontWeight="700"
-            fontFamily="Plus Jakarta Sans, sans-serif"
-            letterSpacing="0.12em"
-          >
-            KINETIX
-          </text>
-          <text
-            x="140"
-            y="124"
-            textAnchor="middle"
-            fill="#52555A"
-            fontSize="8"
-            fontWeight="500"
-            fontFamily="JetBrains Mono, monospace"
-          >
-            {label.slice(0, 18).toUpperCase()}
-          </text>
-          <line x1="104" y1="138" x2="176" y2="138" stroke="#E4E4DF" strokeWidth="1" />
-          <text
-            x="140"
-            y="156"
-            textAnchor="middle"
-            fill="#0F766E"
-            fontSize="8.5"
-            fontWeight="600"
-            fontFamily="JetBrains Mono, monospace"
-          >
-            {sizeLabel}
-          </text>
-          <text
-            x="140"
-            y="170"
-            textAnchor="middle"
-            fill="#7A7D82"
-            fontSize="6.5"
-            fontFamily="JetBrains Mono, monospace"
-          >
-            {sublabel}
-          </text>
-        </svg>
+        <span className="font-mono uppercase">
+          {label} · {sizeLabel}
+        </span>
       </div>
     );
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#EFEFEA] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#F5F2EB] ${className}`}>
       <img
         src={resolvedSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         loading={priority ? 'eager' : 'lazy'}
+        onLoad={() => setLoaded(true)}
         onError={() => setHasError(true)}
-        className="h-full w-full object-cover object-center transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        className={`h-full w-full object-cover object-center transition-[transform,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        } ${imageClassName}`}
       />
     </div>
   );

@@ -53,6 +53,7 @@ export interface CartItem {
   quantity: number;
   image: string;
   fromStack?: boolean;
+  isSubscription?: boolean;
 }
 
 export interface LabCertificate {

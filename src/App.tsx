@@ -5,13 +5,14 @@ import { CreatineCalculator } from './components/CreatineCalculator';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
+import { ObjectivesSection } from './components/ObjectivesSection';
 import { ReviewsAndFaq } from './components/ReviewsAndFaq';
 import { ScienceSection } from './components/ScienceSection';
 import { StackBuilder } from './components/StackBuilder';
 import { FAQ_ITEMS, LAB_CERTIFICATES, PRODUCTS, REVIEWS } from './data/products';
-import type { CartItem, Product, ProductVariant } from './types/store';
+import type { CartItem, CatalogFilter, Product, ProductVariant } from './types/store';
 
-const CART_STORAGE_KEY = 'kinetix_labs_cart_v1';
+const CART_STORAGE_KEY = 'kinetix_cart_v2';
 
 function loadInitialCart(): CartItem[] {
   if (typeof window === 'undefined') return [];
@@ -36,6 +37,7 @@ function loadInitialCart(): CartItem[] {
 export default function App() {
   const [cartItems, setCartItems] = useState<CartItem[]>(loadInitialCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('Todos');
 
   useEffect(() => {
     try {
@@ -61,13 +63,18 @@ export default function App() {
       variant: ProductVariant;
       flavor: string;
       fromStack?: boolean;
+      isSubscription?: boolean;
     }[],
     openDrawerAfter = false
   ) => {
     setCartItems((prev) => {
       const next = [...prev];
       for (const entry of entries) {
-        const key = `${entry.product.id}__${entry.variant.id}__${entry.flavor}`;
+        const subSuffix = entry.isSubscription ? '__sub' : '';
+        const key = `${entry.product.id}__${entry.variant.id}__${entry.flavor}${subSuffix}`;
+        const unitPriceDop = entry.isSubscription
+          ? Math.round(entry.variant.priceDop * 0.85)
+          : entry.variant.priceDop;
         const existingIdx = next.findIndex((item) => item.key === key);
         if (existingIdx >= 0) {
           const current = next[existingIdx]!;
@@ -85,10 +92,11 @@ export default function App() {
             category: entry.product.category,
             sizeLabel: entry.variant.sizeLabel,
             flavor: entry.flavor,
-            unitPriceDop: entry.variant.priceDop,
+            unitPriceDop,
             quantity: 1,
             image: entry.variant.image ?? entry.product.image,
             fromStack: entry.fromStack,
+            isSubscription: entry.isSubscription,
           });
         }
       }
@@ -103,9 +111,10 @@ export default function App() {
   const handleAddSingleProduct = (
     product: Product,
     variant: ProductVariant,
-    flavor: string
+    flavor: string,
+    isSubscription = false
   ) => {
-    upsertCartItems([{ product, variant, flavor }], false);
+    upsertCartItems([{ product, variant, flavor, isSubscription }], false);
   };
 
   const handleAddRecommendedCreatine = (
@@ -123,6 +132,14 @@ export default function App() {
       items.map((item) => ({ ...item, fromStack: true })),
       true
     );
+  };
+
+  const handleSelectObjective = (filter: CatalogFilter) => {
+    setCatalogFilter(filter);
+    const catalogEl = document.getElementById('catalogo');
+    if (catalogEl) {
+      catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const handleUpdateQuantity = (key: string, delta: number) => {
@@ -144,7 +161,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F6F3] text-[#111214]">
+    <div className="min-h-screen bg-[#F5F2EB] text-[#161513]">
       <Navbar
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
@@ -156,19 +173,23 @@ export default function App() {
           onAddToCart={handleAddSingleProduct}
         />
 
+        <ObjectivesSection onSelectGoal={handleSelectObjective} />
+
         <CatalogSection
           products={PRODUCTS}
+          activeFilter={catalogFilter}
+          onFilterChange={setCatalogFilter}
           onAddToCart={handleAddSingleProduct}
-        />
-
-        <CreatineCalculator
-          creatineProduct={flagshipCreatine}
-          onAddRecommended={handleAddRecommendedCreatine}
         />
 
         <StackBuilder
           products={PRODUCTS}
           onAddStackToCart={handleAddStackBundle}
+        />
+
+        <CreatineCalculator
+          creatineProduct={flagshipCreatine}
+          onAddRecommended={handleAddRecommendedCreatine}
         />
 
         <ScienceSection certificates={LAB_CERTIFICATES} />
@@ -185,6 +206,10 @@ export default function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
+        upsellProducts={PRODUCTS}
+        onAddUpsell={(product, variant, flavor) =>
+          upsertCartItems([{ product, variant, flavor }], false)
+        }
       />
     </div>
   );

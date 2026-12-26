@@ -11,7 +11,7 @@ export const PRODUCTS: Product[] = [
     puritySpec: 'HPLC 99.9% · 200 Mesh',
     shortDescription:
       'Monohidrato de creatina puro sin saborizantes ni agentes de relleno. Disolución rápida en agua fría y absorción gastrointestinal limpia.',
-    image: '/images/creatine-300.webp',
+    image: '/images/creatine-200-mesh.webp',
     servingSize: '5 g (1 scoop raso)',
     usageProtocol:
       'Consumir 3 g a 6 g diarios según peso corporal, disueltos en 250 ml de agua o junto a tu batido post-entreno. No requiere fase de carga.',
@@ -33,7 +33,6 @@ export const PRODUCTS: Product[] = [
         servings: 60,
         priceDop: 1650,
         stock: 28,
-        image: '/images/creatine-300.webp',
       },
       {
         id: 'cm-500',
@@ -42,7 +41,6 @@ export const PRODUCTS: Product[] = [
         servings: 100,
         priceDop: 2450,
         stock: 19,
-        image: '/images/creatine-500.webp',
       },
       {
         id: 'cm-1000',
@@ -51,21 +49,20 @@ export const PRODUCTS: Product[] = [
         servings: 200,
         priceDop: 4350,
         stock: 11,
-        image: '/images/creatine-500.webp',
       },
     ],
   },
   {
     id: 'creatine-pro-reserve',
     sku: 'KX-CM-PRO',
-    name: 'Creatina Pro Reserve + Scoop Acero',
-    subtitle: 'Lote auditado de grado farmacéutico · Envase UV',
+    name: 'Creatina Pro Reserve',
+    subtitle: 'Grado farmacéutico · Incluye scoop de acero 5 g',
     category: 'Creatina',
     batchCode: 'KX-2612-PR',
     puritySpec: 'HPLC 99.96% · Doble Tamizado',
     shortDescription:
       'Nuestra edición de alto rendimiento con doble tamizado de 200 Mesh, certificado individual de metales pesados y medidor de acero inoxidable de 5 g.',
-    image: '/images/creatine-500.webp',
+    image: '/images/creatine-pro-reserve.webp',
     servingSize: '5 g (1 medidor de acero)',
     usageProtocol:
       'Tomar diariamente a la misma hora para mantener saturación de fosfocreatina intramuscular constante.',
@@ -86,7 +83,6 @@ export const PRODUCTS: Product[] = [
         servings: 60,
         priceDop: 1850,
         stock: 16,
-        image: '/images/creatine-300.webp',
       },
       {
         id: 'cmpro-500',
@@ -95,7 +91,6 @@ export const PRODUCTS: Product[] = [
         servings: 100,
         priceDop: 2690,
         stock: 14,
-        image: '/images/creatine-500.webp',
       },
       {
         id: 'cmpro-1000',
@@ -104,7 +99,6 @@ export const PRODUCTS: Product[] = [
         servings: 200,
         priceDop: 4690,
         stock: 8,
-        image: '/images/creatine-500.webp',
       },
     ],
   },
@@ -118,7 +112,7 @@ export const PRODUCTS: Product[] = [
     puritySpec: '27 g Proteína · 6.2 g BCAA',
     shortDescription:
       'Aislado de suero lácteo obtenido en frío sin desnaturalización térmica, sin gomas espesantes ni azúcares añadidos.',
-    image: '/images/whey-isolate.webp',
+    image: '/images/whey-isolate-cfm.webp',
     servingSize: '31 g (1 scoop)',
     usageProtocol:
       'Mezclar 1 scoop en 250–300 ml de agua fría dentro de los 60 minutos posteriores al entrenamiento o para completar tu requerimiento proteico diario.',
@@ -173,7 +167,7 @@ export const PRODUCTS: Product[] = [
     puritySpec: '6 g L-Citrulina · 200 mg Cafeína',
     shortDescription:
       'Vasodilatación sostenida, resistencia anaeróbica y enfoque limpio con proporción 1:1 de cafeína anhidra y L-teanina sin caída abrupta.',
-    image: '/images/preworkout.webp',
+    image: '/images/pre-kinetic-clinical.webp',
     servingSize: '15 g (1 scoop)',
     usageProtocol:
       'Disolver 1 scoop en 300 ml de agua fría 25 minutos antes de iniciar la sesión de fuerza o acondicionamiento.',
@@ -222,7 +216,7 @@ export const PRODUCTS: Product[] = [
     puritySpec: '1,000 mg Sodio · Sin Azúcar',
     shortDescription:
       'Diseñado para entrenamientos de alta sudoración en República Dominicana. Restaura sodio, potasio y magnesio bisglicinato sin maltodextrina.',
-    image: '/images/electrolytes.webp',
+    image: '/images/electro-hydrate.webp',
     servingSize: '6 g (1 scoop)',
     usageProtocol:
       'Mezclar 1 scoop en 500–700 ml de agua fría durante la sesión o inmediatamente al finalizar entrenamientos mayores a 45 minutos.',
@@ -258,6 +252,34 @@ export const PRODUCTS: Product[] = [
         priceDop: 2590,
         stock: 18,
       },
+    ],
+  },
+  {
+    id: 'magnesium-glycinate',
+    sku: 'KX-MG-400',
+    name: 'Magnesio Glicinato 400 mg',
+    subtitle: 'Quelado de alta absorción · Sueño y recuperación muscular',
+    category: 'Recuperación',
+    batchCode: 'KX-2611-MG',
+    puritySpec: '400 mg Magnesio Elemental · Sin Estearatos',
+    shortDescription:
+      'Bisglicinato de magnesio quelado en cápsulas vegetales. Apoya la relajación muscular y la calidad de sueño sin efecto laxante.',
+    image: '/images/magnesium-glycinate.webp',
+    servingSize: '2 cápsulas',
+    usageProtocol:
+      'Tomar 2 cápsulas 30–60 minutos antes de dormir con un vaso de agua. Combina bien con Electro-Hydrate en días de alta sudoración.',
+    macros: [
+      { label: 'Magnesio Elemental', value: '400 mg' },
+      { label: 'Forma Química', value: 'Bisglicinato Quelado' },
+      { label: 'Rellenos / Estearatos', value: '0 mg' },
+      { label: 'Cápsula', value: 'Vegetal (HPMC)' },
+    ],
+    ingredients: ['Bisglicinato de Magnesio Quelado', 'Cápsula Vegetal de HPMC'],
+    flavors: ['Sin Sabor'],
+    stackRole: 'recovery',
+    variants: [
+      { id: 'mg-60', sizeLabel: '60 caps', grams: 60, servings: 30, priceDop: 1650, stock: 26 },
+      { id: 'mg-120', sizeLabel: '120 caps', grams: 120, servings: 60, priceDop: 2950, stock: 14 },
     ],
   },
 ];
@@ -397,6 +419,19 @@ export const REVIEWS: ReviewItem[] = [
     body: 'Revisé el certificado de lote antes de pedir. El medidor de acero inoxidable hace que la dosis de 5 g sea exacta cada mañana y el envío llegó puntual con pago contra entrega.',
     verifiedBatch: 'KX-2612-PR',
   },
+  {
+    id: 'rev-6',
+    author: 'Andrea Féliz',
+    role: 'Instructora de Pilates y Yoga',
+    city: 'Puerto Plata',
+    category: 'Recuperación',
+    productUsed: 'Magnesio Glicinato 400 mg · 60 caps',
+    rating: 5,
+    date: '05 Dic 2026',
+    headline: 'Duermo más profundo y amanezco sin tensión en la espalda',
+    body: 'Llevo tres semanas con 2 cápsulas antes de dormir. Cero molestias estomacales, que era mi problema con otros magnesios, y los calambres nocturnos de las piernas prácticamente desaparecieron.',
+    verifiedBatch: 'KX-2611-MG',
+  },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
@@ -428,6 +463,6 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'faq-5',
     question: '¿Cómo verifico la pureza del lote que recibo en mi envase?',
     answer:
-      'Cada envase Kinetix Labs lleva impreso un código de lote en la base (por ejemplo, KX-2611-CM). Puedes consultar su certificado HPLC, perfil de metales pesados y pruebas microbiológicas directamente en nuestra sección de Ciencia y Transparencia.',
+      'Cada envase KINETIX lleva impreso un código de lote en la base (por ejemplo, KX-2611-CM). Puedes consultar su certificado HPLC, perfil de metales pesados y pruebas microbiológicas directamente en nuestra sección de Ciencia y Transparencia.',
   },
 ];
