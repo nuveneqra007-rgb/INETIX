@@ -56,43 +56,6 @@ export interface CartItem {
   isSubscription?: boolean;
 }
 
-export interface LabCertificate {
-  batchCode: string;
-  productName: string;
-  manufacturedDate: string;
-  expirationDate: string;
-  labName: string;
-  purityPercent: string;
-  meshGrade: string;
-  moisturePercent: string;
-  heavyMetals: {
-    lead: string;
-    arsenic: string;
-    mercury: string;
-    cadmium: string;
-  };
-  microbiology: {
-    totalPlateCount: string;
-    yeastAndMold: string;
-    ecoli: string;
-  };
-  status: 'Aprobado — Grado Clínico';
-}
-
-export interface ReviewItem {
-  id: string;
-  author: string;
-  role: string;
-  city: string;
-  category: ProductCategory;
-  productUsed: string;
-  rating: number;
-  date: string;
-  headline: string;
-  body: string;
-  verifiedBatch: string;
-}
-
 export interface FaqItem {
   id: string;
   question: string;

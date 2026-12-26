@@ -303,7 +303,7 @@ export function CartDrawer({
       onClick={onClose}
     >
       <div
-        className={`${closing ? 'kx-slide-out-right' : 'kx-slide-in-right'} flex h-full w-full max-w-[460px] flex-col border-l border-[#DFE2E8] bg-[#FFFFFF] shadow-2xl`}
+        className={`${closing ? 'kx-slide-out-right' : 'kx-slide-in-right'} flex h-[100dvh] w-full max-w-[460px] flex-col border-l border-[#DFE2E8] bg-[#FFFFFF] shadow-2xl`}
         onClick={(event) => event.stopPropagation()}
       >
         {/* Urban Dark Drawer Header */}
@@ -488,11 +488,12 @@ export function CartDrawer({
                 <input
                   id="checkout-name"
                   type="text"
+                  autoComplete="name"
                   required
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   placeholder="Ej. Rafael Mendoza"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 text-sm text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 text-base text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none sm:h-10 sm:text-sm"
                 />
               </div>
 
@@ -503,11 +504,12 @@ export function CartDrawer({
                 <input
                   id="checkout-phone"
                   type="tel"
+                  autoComplete="tel"
                   required
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="Ej. 809-555-0192"
-                  className="mt-1.5 h-10 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 font-mono text-sm text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 font-mono text-base text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none sm:h-10 sm:text-sm"
                 />
               </div>
 
@@ -519,7 +521,7 @@ export function CartDrawer({
                   id="checkout-city"
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 text-sm text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] px-3 text-base text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none sm:h-10 sm:text-sm"
                 >
                   {RD_CITIES.map((city) => (
                     <option key={city} value={city}>
@@ -539,11 +541,12 @@ export function CartDrawer({
                 <textarea
                   id="checkout-address"
                   rows={2}
+                  autoComplete="street-address"
                   required
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Ej. Piantini, Calle Roberto Pastoriza #112, Apt 4B"
-                  className="mt-1.5 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] p-3 text-sm text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE2E8] bg-[#FFFFFF] p-3 text-base text-[#0B0D10] focus:border-[#0B0D10] focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -680,7 +683,7 @@ export function CartDrawer({
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder="KINETIX10"
-                  className="h-9 flex-1 rounded-full border border-[#DFE2E8] bg-[#FFFFFF] px-3.5 font-mono text-xs font-bold text-[#0B0D10] uppercase placeholder:text-[#8D94A2] focus:border-[#0B0D10] focus:outline-none"
+                  className="h-10 min-w-0 flex-1 rounded-full border border-[#DFE2E8] bg-[#FFFFFF] px-3.5 font-mono text-base font-bold text-[#0B0D10] uppercase placeholder:text-[#8D94A2] focus:border-[#0B0D10] focus:outline-none sm:h-9 sm:text-xs"
                 />
                 <button
                   type="submit"
@@ -747,9 +750,12 @@ export function CartDrawer({
           )}
         </div>
 
-        {/* Sticky Footer Totals & CTAs */}
+        {/* Sticky Footer Totals & CTAs (safe-area aware on iPhone/Android) */}
         {items.length > 0 && checkoutMode !== 'confirmed' && (
-          <div className="border-t border-[#DFE2E8] bg-[#F4F5F7] px-5 py-5 sm:px-6">
+          <div
+            style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}
+            className="border-t border-[#DFE2E8] bg-[#F4F5F7] px-5 pt-4 sm:px-6 sm:pt-5"
+          >
             <dl className="space-y-2 text-xs sm:text-sm">
               <div className="flex justify-between text-[#555B66]">
                 <dt>Subtotal</dt>

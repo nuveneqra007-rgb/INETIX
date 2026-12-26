@@ -91,11 +91,11 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
           {/* Left Urban Street-Performance Headline */}
           <div className="lg:col-span-7">
             <div
-              className="kx-hero-rise inline-flex items-center gap-2 rounded-full border border-[#C8FF00]/30 bg-[#C8FF00]/10 px-3.5 py-1 font-mono text-[11px] font-bold tracking-[0.1em] text-[#C8FF00] uppercase"
+              className="kx-hero-rise inline-flex items-center gap-2 rounded-full border border-[#C8FF00]/30 bg-[#C8FF00]/10 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.08em] text-[#C8FF00] uppercase sm:px-3.5 sm:text-[11px] sm:tracking-[0.1em]"
               style={rise(0)}
             >
-              <Flame className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              <span>SUPLEMENTOS ORIGINALES &amp; COMBOS EN RD</span>
+              <Flame className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+              <span className="whitespace-nowrap">SUPLEMENTOS ORIGINALES · RD</span>
             </div>
 
             <h1 className="kx-display mt-5 text-[clamp(3.2rem,7.2vw,5.8rem)] text-[#F4F5F7]">
@@ -240,8 +240,8 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
                   <p className="truncate text-sm font-bold text-[#F4F5F7]">
                     ON Micronized Creatine
                   </p>
-                  <p className="font-mono text-[11px] text-[#9BA2B0]">
-                    {defaultVariant.sizeLabel} · {defaultVariant.servings} servicios
+                  <p className="truncate font-mono text-[10.5px] text-[#9BA2B0] sm:text-[11px]">
+                    {defaultVariant.sizeLabel} · {defaultVariant.servings} serv
                   </p>
                 </div>
 

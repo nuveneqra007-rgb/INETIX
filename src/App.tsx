@@ -176,13 +176,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F1F2F4] text-[#0B0D10]">
+      <a
+        href="#contenido-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-[#C8FF00] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[#0B0D10] focus:uppercase"
+      >
+        Saltar al contenido
+      </a>
+
       <Navbar
         cartCount={comboStats.totalUnits}
         comboTierDiscount={comboStats.discountPct}
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      <main>
+      <main id="contenido-principal">
         <Hero flagshipProduct={flagshipCreatine} onAddToCart={handleAddSingleProduct} />
 
         <ObjectivesSection onSelectGoal={handleSelectObjective} />
@@ -203,9 +210,12 @@ export default function App() {
 
       <Footer />
 
-      {/* Live Floating Urban Combo Dock (receives Fly-to-Cart impact + animated total) */}
+      {/* Live Floating Urban Combo Dock (safe-area aware on notched iPhones & Android) */}
       {comboStats.totalUnits > 0 && !isCartOpen && (
-        <div className="kx-scale-in pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
+        <div
+          style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
+          className="kx-scale-in pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3 sm:px-4"
+        >
           <button
             key={dockHitKey}
             type="button"
@@ -213,7 +223,7 @@ export default function App() {
             onClick={() => setIsCartOpen(true)}
             className={`${
               dockHitKey > 0 ? 'kx-bag-hit' : ''
-            } pointer-events-auto flex items-center gap-3 rounded-full border border-[#C8FF00]/45 bg-[#0B0D10]/95 py-2.5 pr-3 pl-4 text-[#F4F5F7] shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]`}
+            } pointer-events-auto flex max-w-full items-center gap-2.5 rounded-full border border-[#C8FF00]/45 bg-[#0B0D10]/95 py-2 pr-2.5 pl-3.5 text-[#F4F5F7] shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98] sm:gap-3 sm:py-2.5 sm:pr-3 sm:pl-4`}
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C8FF00] text-[#0B0D10]">
               {comboStats.discountPct >= 15 ? (
