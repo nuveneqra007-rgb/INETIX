@@ -3,13 +3,13 @@
 @theme {
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: "Barlow Condensed", "Impact", sans-serif;
+  --font-display: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ease-out-strong: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Urban Athletic Street-Performance Palette */
-  --color-asphalt: #0B0D10;
-  --color-asphalt-card: #13161C;
+  /* Urban Flagship Performance Palette */
+  --color-asphalt: #080A0D;
+  --color-asphalt-card: #12151B;
   --color-asphalt-border: #232833;
   --color-concrete: #F1F2F4;
   --color-surface: #FFFFFF;
@@ -17,14 +17,14 @@
   --color-ink: #0B0D10;
   --color-ink-muted: #555B66;
   --color-volt: #C8FF00;
-  --color-volt-hover: #B5E800;
+  --color-volt-hover: #D4FF33;
   --color-blaze: #FF441F;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 6.5rem;
+    scroll-padding-top: 6rem;
     font-family: var(--font-sans);
     background-color: #F1F2F4;
     color: #0B0D10;
@@ -49,30 +49,28 @@
   }
 }
 
-/* Condensed Heavy Urban Athletic Display Type */
+/* Flagship Architectural Geometric Display Typography (Apple / Nike / Linear grade) */
 .kx-display {
   font-family: var(--font-display);
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.015em;
-  line-height: 0.94;
+  letter-spacing: -0.04em;
+  line-height: 1.03;
+  text-wrap: balance;
 }
 
-.kx-display-italic {
+.kx-display-accent {
   font-family: var(--font-display);
-  font-weight: 900;
-  font-style: italic;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 0.94;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.03;
 }
 
-/* Architectural Asphalt Grid Backdrop */
+/* Subtle Architectural Asphalt Grid Backdrop */
 .kx-urban-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 /* Pointer-tracked Volt radial spotlight on dark cards (desktop fine-pointer only) */
@@ -113,7 +111,7 @@
     background: linear-gradient(
       105deg,
       transparent 0%,
-      rgba(255, 255, 255, 0.52) 50%,
+      rgba(255, 255, 255, 0.5) 50%,
       transparent 100%
     );
     transform: skewX(-20deg);
@@ -125,23 +123,69 @@
   }
 }
 
-/* Word-by-word masked hero entrance */
+/* Cinematic Opening Hero Load Choreography */
 .kx-word-mask {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: 0.06em;
-  margin-bottom: -0.06em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 .kx-word {
   display: inline-block;
-  transform: translateY(108%) skewY(3deg);
-  animation: kx-word-up 620ms var(--ease-out-strong) forwards;
+  transform: translateY(108%);
+  opacity: 0;
+  animation: kx-word-up 680ms var(--ease-out-strong) forwards;
 }
 @keyframes kx-word-up {
   to {
-    transform: translateY(0) skewY(0deg);
+    transform: translateY(0);
+    opacity: 1;
   }
+}
+
+@keyframes kx-hero-bottle-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate3d(0, 26px, 0) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.kx-bottle-reveal {
+  animation: kx-hero-bottle-in 760ms var(--ease-out-strong) 80ms both;
+}
+
+@keyframes kx-watermark-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.kx-watermark-reveal {
+  animation: kx-watermark-in 980ms var(--ease-out-strong) both;
+}
+
+@keyframes kx-badge-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.kx-badge-reveal {
+  animation: kx-badge-in 520ms var(--ease-out-strong) both;
 }
 
 /* Subtle athletic bottle levitation */
@@ -151,11 +195,11 @@
     transform: translate3d(0, 0px, 0);
   }
   50% {
-    transform: translate3d(0, -8px, 0);
+    transform: translate3d(0, -7px, 0);
   }
 }
 .kx-float {
-  animation: kx-float 4.6s ease-in-out infinite;
+  animation: kx-float 5s ease-in-out infinite;
 }
 
 /* Staggered catalog card reflow when filtering categories */
@@ -334,16 +378,6 @@
     transform: scale(1);
   }
 }
-@keyframes kx-settle {
-  from {
-    transform: scale(0.96);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
 
 .kx-fade-in {
   animation: kx-fade-in 190ms var(--ease-out-strong) both;
@@ -364,10 +398,7 @@
   animation: kx-pop 280ms var(--ease-out-strong);
 }
 .kx-hero-rise {
-  animation: kx-fade-up 560ms var(--ease-out-strong) both;
-}
-.kx-settle {
-  animation: kx-settle 680ms var(--ease-out-strong) both;
+  animation: kx-fade-up 580ms var(--ease-out-strong) both;
 }
 
 /* Accordion: smooth CSS grid-row height transition */
@@ -447,11 +478,16 @@
   }
   .kx-reveal,
   .kx-card-enter,
-  .kx-row-enter {
+  .kx-row-enter,
+  .kx-bottle-reveal,
+  .kx-badge-reveal,
+  .kx-watermark-reveal {
     opacity: 1;
+    filter: none;
     transform: none;
   }
   .kx-word {
+    opacity: 1;
     transform: none;
   }
   .kx-float {

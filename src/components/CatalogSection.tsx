@@ -404,9 +404,9 @@ export function CatalogSection({
                 CATÁLOGO MULTI-MARCA · {products.length} PRODUCTOS
               </span>
             </div>
-            <h2 className="kx-display mt-1.5 text-4xl text-[#0B0D10] sm:text-5xl">
-              ELIGE Y COMBINA{' '}
-              <span className="kx-display-italic text-[#FF441F]">TUS SUPLEMENTOS</span>
+            <h2 className="kx-display mt-1.5 text-3xl text-[#0B0D10] sm:text-4xl">
+              Elige y combina{' '}
+              <span className="text-[#FF441F]">tus suplementos.</span>
             </h2>
           </div>
 

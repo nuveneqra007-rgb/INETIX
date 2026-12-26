@@ -215,9 +215,9 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                 COMBOS &amp; AHORRO
               </span>
             </div>
-            <h2 className="kx-display mt-2 text-4xl text-[#F4F5F7] sm:text-6xl">
-              COMBOS LISTOS{' '}
-              <span className="kx-display-italic text-[#C8FF00]">MÁXIMO AHORRO</span>
+            <h2 className="kx-display mt-2 text-3xl text-[#F4F5F7] sm:text-5xl">
+              Combos listos.{' '}
+              <span className="text-[#C8FF00]">Máximo ahorro.</span>
             </h2>
           </div>
           <p className="max-w-[44ch] text-sm leading-relaxed text-[#A6ACB8]">

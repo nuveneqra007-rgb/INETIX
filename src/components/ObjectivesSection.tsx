@@ -61,8 +61,8 @@ export function ObjectivesSection({ onSelectGoal }: ObjectivesSectionProps) {
                 POR OBJETIVO
               </span>
             </div>
-            <h2 className="kx-display mt-1.5 text-4xl text-[#0B0D10] sm:text-5xl">
-              ELIGE SEGÚN LO QUE ENTRENAS HOY
+            <h2 className="kx-display mt-1.5 text-3xl text-[#0B0D10] sm:text-4xl">
+              Elige según lo que entrenas hoy.
             </h2>
           </div>
           <p className="font-mono text-xs font-medium text-[#555B66]">

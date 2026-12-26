@@ -44,8 +44,8 @@ export function ReviewsAndFaq({ faqItems }: ReviewsAndFaqProps) {
                 ENVÍOS RD &amp; DUDAS
               </span>
             </div>
-            <h2 className="kx-display mt-1.5 text-4xl text-[#0B0D10] sm:text-5xl">
-              PREGUNTAS <span className="kx-display-italic text-[#FF441F]">FRECUENTES</span>
+            <h2 className="kx-display mt-1.5 text-3xl text-[#0B0D10] sm:text-4xl">
+              Preguntas <span className="text-[#FF441F]">frecuentes.</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#555B66]">
               Entregas rápidas en todo RD, pago contra entrega en efectivo o transferencia y

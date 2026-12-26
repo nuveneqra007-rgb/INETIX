@@ -15,7 +15,7 @@ export function Footer() {
               aria-label="KINETIX — volver arriba"
             >
               <KxMark variant="dark" className="h-9 w-9" />
-              <span className="kx-display text-[28px] tracking-[0.08em]">KINETIX</span>
+              <span className="text-[17px] font-extrabold tracking-[0.14em] uppercase">KINETIX</span>
             </a>
             <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-[#A6ACB8]">
               Suplementación deportiva multi-marca 100% original en República Dominicana. Combina

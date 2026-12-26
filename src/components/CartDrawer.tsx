@@ -310,12 +310,12 @@ export function CartDrawer({
         <div className="flex items-center justify-between bg-[#0B0D10] px-5 py-4 text-[#F4F5F7] sm:px-6">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-4 w-4 text-[#C8FF00]" aria-hidden="true" />
-            <h2 className="kx-display text-2xl tracking-[0.04em]">
+            <h2 className="text-base font-bold tracking-[-0.02em]">
               {checkoutMode === 'confirmed'
-                ? 'PEDIDO CONFIRMADO'
+                ? 'Pedido confirmado'
                 : checkoutMode === 'form'
-                  ? 'ENTREGA EN RD'
-                  : 'TU BOLSA / COMBO'}
+                  ? 'Datos de entrega en RD'
+                  : 'Tu bolsa'}
             </h2>
             {checkoutMode !== 'confirmed' && (
               <span className="rounded-full bg-[#C8FF00] px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-[#0B0D10]">

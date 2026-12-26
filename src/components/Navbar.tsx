@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Menu, ShoppingBag, X, Zap } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useScrollProgress } from '../utils/motion';
 
 interface NavbarProps {
@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { href: '#faq', label: 'Envíos RD' },
 ] as const;
 
-/** Logo A — Corte Cinético K en edición Street Performance (Asphalt #0B0D10 + Stark White + Kinetic Volt #C8FF00) */
+/** Logo A — Corte Cinético K */
 export function KxMark({
   className = '',
   variant = 'dark',
@@ -23,7 +23,7 @@ export function KxMark({
   className?: string;
   variant?: 'dark' | 'light';
 }) {
-  const bg = variant === 'dark' ? '#171A21' : '#0B0D10';
+  const bg = variant === 'dark' ? '#14171E' : '#0B0D10';
   return (
     <svg
       viewBox="0 0 56 56"
@@ -50,11 +50,10 @@ export function KxMark({
 export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeHref, setActiveHref] = useState<string>('');
+  const [activeHref, setActiveHref] = useState<string>('#objetivos');
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
-  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; opacity: number }>({
+  const [dotStyle, setDotStyle] = useState<{ left: number; opacity: number }>({
     left: 0,
-    width: 0,
     opacity: 0,
   });
   const [bumpKey, setBumpKey] = useState(0);
@@ -111,42 +110,42 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
   useLayoutEffect(() => {
     const el = targetHref ? linkRefs.current[targetHref] : null;
     if (!el) {
-      setPillStyle((prev) => ({ ...prev, opacity: 0 }));
+      setDotStyle((prev) => ({ ...prev, opacity: 0 }));
       return;
     }
-    setPillStyle({ left: el.offsetLeft, width: el.offsetWidth, opacity: 1 });
+    setDotStyle({ left: el.offsetLeft + el.offsetWidth / 2, opacity: 1 });
   }, [targetHref]);
 
   return (
     <header className="sticky top-0 z-40">
-      {/* High-Impact Volt Utility Bar */}
-      <div className="bg-[#C8FF00] text-[#0B0D10]">
-        <div className="mx-auto flex h-8 max-w-[1280px] items-center justify-center gap-x-5 px-4 font-mono text-[10.5px] font-bold tracking-[0.08em] uppercase sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Zap className="h-3 w-3 fill-current" aria-hidden="true" />
-            ARMA TU COMBO: 2 PROD −10% · 3 PROD −15%
+      {/* Subtle Flagship Dark Utility Bar (refined contrast, zero loud neon strip) */}
+      <div className="border-b border-white/[0.06] bg-[#080A0D] text-[#8D94A2]">
+        <div className="mx-auto flex h-8 max-w-[1280px] items-center justify-center gap-x-5 px-3 font-mono text-[10.5px] tracking-[0.06em] uppercase sm:px-6 lg:px-8">
+          <span className="truncate whitespace-nowrap">
+            ARMA TU COMBO: 2 PROD <strong className="font-semibold text-[#F4F5F7]">−10%</strong> ·
+            3 PROD <strong className="font-semibold text-[#F4F5F7]">−15%</strong>
           </span>
-          <span className="hidden opacity-35 md:inline" aria-hidden="true">
+          <span className="hidden opacity-30 md:inline" aria-hidden="true">
             ·
           </span>
           <span className="hidden whitespace-nowrap md:inline">
-            ENVÍO GRATIS RD DESDE RD$3,500
+            ENVÍO GRATIS RD DESDE <strong className="font-semibold text-[#F4F5F7]">RD$3,500</strong>
           </span>
-          <span className="hidden opacity-35 lg:inline" aria-hidden="true">
+          <span className="hidden opacity-30 lg:inline" aria-hidden="true">
             ·
           </span>
           <span className="hidden whitespace-nowrap lg:inline">
-            1RA COMPRA −10%: KINETIX10
+            1RA COMPRA −10%: <strong className="font-semibold text-[#F4F5F7]">KINETIX10</strong>
           </span>
         </div>
       </div>
 
-      {/* Urban Asphalt Navbar */}
+      {/* Flagship Minimal Dark Navbar */}
       <div
         className={`relative border-b transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled
-            ? 'border-white/12 bg-[#0B0D10]/94 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.65)] backdrop-blur-md'
-            : 'border-white/10 bg-[#0B0D10]'
+            ? 'border-white/[0.1] bg-[#080A0D]/92 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.7)] backdrop-blur-md'
+            : 'border-white/[0.07] bg-[#080A0D]'
         }`}
       >
         <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
@@ -157,27 +156,19 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
           >
             <KxMark
               variant="dark"
-              className="h-9 w-9 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+              className="h-8 w-8 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
             />
-            <span className="kx-display text-[26px] tracking-[0.08em] text-[#F4F5F7]">
+            <span className="text-[17px] font-extrabold tracking-[0.14em] text-[#F4F5F7] uppercase">
               KINETIX
             </span>
           </a>
 
+          {/* Clean Unboxed Navigation with Sliding Kinetic Volt Dot */}
           <nav
             aria-label="Navegación principal"
             onMouseLeave={() => setHoveredHref(null)}
-            className="relative hidden items-center rounded-full border border-white/10 bg-[#151820] p-1 lg:flex"
+            className="relative hidden items-center gap-1 lg:flex"
           >
-            <span
-              aria-hidden="true"
-              style={{
-                transform: `translateX(${pillStyle.left}px)`,
-                width: `${pillStyle.width}px`,
-                opacity: pillStyle.opacity,
-              }}
-              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[#C8FF00] transition-[transform,width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            />
             {NAV_LINKS.map((link) => {
               const isCurrent = targetHref === link.href;
               return (
@@ -189,20 +180,28 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
                   href={link.href}
                   onMouseEnter={() => setHoveredHref(link.href)}
                   onFocus={() => setHoveredHref(link.href)}
-                  className={`relative z-10 rounded-full px-4 py-1.5 font-mono text-[11.5px] font-semibold tracking-[0.05em] uppercase transition-colors duration-150 ${
-                    isCurrent ? 'text-[#0B0D10]' : 'text-[#A6ACB8] hover:text-[#F4F5F7]'
+                  className={`relative px-4 py-2 text-[13.5px] font-medium tracking-[-0.01em] transition-colors duration-150 ${
+                    isCurrent ? 'text-[#F4F5F7]' : 'text-[#8D94A2] hover:text-[#F4F5F7]'
                   }`}
                 >
                   {link.label}
                 </a>
               );
             })}
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${dotStyle.left - 2.5}px, 0, 0)`,
+                opacity: dotStyle.opacity,
+              }}
+              className="pointer-events-none absolute -bottom-0.5 left-0 h-[5px] w-[5px] rounded-full bg-[#C8FF00] transition-[transform,opacity] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
           </nav>
 
           <div className="flex items-center gap-2.5">
             {comboTierDiscount > 0 && (
-              <span className="kx-scale-in hidden items-center gap-1 rounded-full border border-[#C8FF00]/40 bg-[#C8FF00]/12 px-3 py-1 font-mono text-[11px] font-bold text-[#C8FF00] sm:inline-flex">
-                COMBO −{comboTierDiscount}% ACTIVO
+              <span className="kx-scale-in hidden items-center gap-1 rounded-full border border-[#C8FF00]/35 bg-[#C8FF00]/10 px-3 py-1 font-mono text-[11px] font-semibold text-[#C8FF00] sm:inline-flex">
+                Combo −{comboTierDiscount}%
               </span>
             )}
 
@@ -214,15 +213,19 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
               aria-label={`Abrir bolsa con ${cartCount} productos`}
               className={`${
                 impactKey > 0 ? 'kx-bag-hit' : ''
-              } group inline-flex h-10 items-center gap-2.5 rounded-full bg-[#C8FF00] pr-2.5 pl-4 text-xs font-bold tracking-[0.04em] text-[#0B0D10] uppercase transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#D6FF38] active:scale-[0.95]`}
+              } group inline-flex h-10 items-center gap-2.5 rounded-full border border-white/14 bg-white/[0.04] pr-2.5 pl-4 text-xs font-medium text-[#F4F5F7] transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/28 hover:bg-white/[0.08] active:scale-[0.95]`}
             >
-              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <ShoppingBag className="h-3.5 w-3.5 text-[#A6ACB8]" aria-hidden="true" />
               <span>Bolsa</span>
               <span
                 key={bumpKey}
                 className={`${
                   bumpKey > 0 ? 'kx-pop' : ''
-                } inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0B0D10] px-1.5 font-mono text-[11px] font-bold tabular-nums text-[#C8FF00]`}
+                } inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-bold tabular-nums transition-colors ${
+                  cartCount > 0
+                    ? 'bg-[#C8FF00] text-[#0B0D10]'
+                    : 'bg-white/10 text-[#D5D9E2]'
+                }`}
               >
                 {cartCount}
               </span>
@@ -233,7 +236,7 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#151820] text-[#F4F5F7] transition-transform duration-150 active:scale-[0.95] lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/14 bg-white/[0.04] text-[#F4F5F7] transition-transform duration-150 active:scale-[0.95] lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -243,7 +246,7 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
         {/* GPU Scroll Reading Progress Hairline */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-white/[0.06]"
+          className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-transparent"
         >
           <div
             style={{ transform: `scaleX(${scrollProgress.toFixed(4)})` }}
@@ -254,20 +257,20 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
 
       {/* Smooth Mobile Menu Drawer */}
       <div
-        className="kx-collapse border-b border-white/10 bg-[#0B0D10] lg:hidden"
+        className="kx-collapse border-b border-white/10 bg-[#080A0D] lg:hidden"
         data-open={mobileMenuOpen}
       >
         <div>
           <nav
             aria-label="Navegación móvil"
-            className="mx-auto flex max-w-[1280px] flex-col divide-y divide-white/10 px-4 py-2"
+            className="mx-auto flex max-w-[1280px] flex-col divide-y divide-white/[0.08] px-4 py-2"
           >
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-3.5 font-mono text-xs font-semibold tracking-[0.08em] text-[#F4F5F7] uppercase transition-colors hover:text-[#C8FF00]"
+                className="py-3.5 text-sm font-medium text-[#F4F5F7] transition-colors hover:text-[#C8FF00]"
               >
                 {link.label}
               </a>
