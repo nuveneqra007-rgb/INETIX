@@ -5,7 +5,7 @@ import { KxMark } from './Navbar';
 export function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#161513] pt-16 pb-10 text-[#A8A298]">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5">
@@ -18,8 +18,8 @@ export function Footer() {
               <span className="text-[16px] font-bold tracking-[0.2em]">KINETIX</span>
             </a>
             <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-[#B5B0A6]">
-              Nutrición deportiva de pureza verificada por lote (ISO/IEC 17025). Formulado y
-              despachado directamente en República Dominicana.
+              Tienda de suplementación deportiva original en República Dominicana. Creatinas,
+              proteínas, pre-entrenos y recuperación con envío rápido 24–48 h.
             </p>
             <p className="mt-4 font-mono text-[11px] tracking-[0.06em] text-[#E07A52]">
               Santo Domingo, DN · Despacho 24–48 h a todo el país
@@ -48,13 +48,8 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#calculadora" className="transition-colors hover:text-[#F5F2EB]">
-                  Calculadora de dosis
-                </a>
-              </li>
-              <li>
-                <a href="#ciencia" className="transition-colors hover:text-[#F5F2EB]">
-                  Verificador de lote (COA)
+                <a href="#faq" className="transition-colors hover:text-[#F5F2EB]">
+                  Envíos y preguntas
                 </a>
               </li>
             </ul>
@@ -96,13 +91,13 @@ export function Footer() {
         <div className="mt-12 border-t border-white/[0.08] pt-6 text-xs leading-relaxed text-[#8C877E]">
           <p>
             <strong className="font-medium text-[#B5B0A6]">Aviso nutricional responsable:</strong>{' '}
-            Los productos KINETIX son suplementos alimenticios para adultos sanos. No sustituyen una
-            alimentación balanceada ni diagnostican, tratan o previenen enfermedades. Consulta a tu
-            médico en caso de condición preexistente, embarazo o lactancia.
+            Los suplementos alimenticios están formulados para adultos sanos y no sustituyen una
+            alimentación balanceada. Consulta a tu médico en caso de condición preexistente,
+            embarazo o lactancia.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-[#6E6A63]">
             <span>© {new Date().getFullYear()} KINETIX RD. Todos los derechos reservados.</span>
-            <span>ISO/IEC 17025 VERIFIED BATCHES</span>
+            <span>100% ORIGINALES SELLADOS</span>
           </div>
         </div>
 

@@ -10,9 +10,7 @@ const NAV_LINKS = [
   { href: '#objetivos', label: 'Objetivos' },
   { href: '#catalogo', label: 'Catálogo' },
   { href: '#stack', label: 'Combos −15%' },
-  { href: '#calculadora', label: 'Dosis' },
-  { href: '#ciencia', label: 'Ciencia & COA' },
-  { href: '#resenas', label: 'Reseñas' },
+  { href: '#faq', label: 'Envíos & FAQ' },
 ] as const;
 
 /** Logo A — Corte Cinético K (Paleta 01: Carbón #161513 + Caliza #F5F2EB + Cobre Oxidado #B85A34) */
@@ -116,7 +114,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
             ·
           </span>
           <span className="hidden whitespace-nowrap text-[#A8A29E] lg:inline">
-            100% original · Lote auditado ISO/IEC 17025
+            100% marcas originales · Pago contra entrega RD
           </span>
         </div>
       </div>

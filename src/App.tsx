@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogSection } from './components/CatalogSection';
-import { CreatineCalculator } from './components/CreatineCalculator';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
 import { ObjectivesSection } from './components/ObjectivesSection';
 import { ReviewsAndFaq } from './components/ReviewsAndFaq';
-import { ScienceSection } from './components/ScienceSection';
 import { StackBuilder } from './components/StackBuilder';
-import { FAQ_ITEMS, LAB_CERTIFICATES, PRODUCTS, REVIEWS } from './data/products';
+import { FAQ_ITEMS, PRODUCTS } from './data/products';
 import type { CartItem, CatalogFilter, Product, ProductVariant } from './types/store';
 
-const CART_STORAGE_KEY = 'kinetix_cart_v2';
+const CART_STORAGE_KEY = 'kinetix_cart_v3';
 
 function loadInitialCart(): CartItem[] {
   if (typeof window === 'undefined') return [];
@@ -117,14 +115,6 @@ export default function App() {
     upsertCartItems([{ product, variant, flavor, isSubscription }], false);
   };
 
-  const handleAddRecommendedCreatine = (
-    product: Product,
-    variant: ProductVariant,
-    flavor: string
-  ) => {
-    upsertCartItems([{ product, variant, flavor }], true);
-  };
-
   const handleAddStackBundle = (
     items: { product: Product; variant: ProductVariant; flavor: string }[]
   ) => {
@@ -187,14 +177,7 @@ export default function App() {
           onAddStackToCart={handleAddStackBundle}
         />
 
-        <CreatineCalculator
-          creatineProduct={flagshipCreatine}
-          onAddRecommended={handleAddRecommendedCreatine}
-        />
-
-        <ScienceSection certificates={LAB_CERTIFICATES} />
-
-        <ReviewsAndFaq reviews={REVIEWS} faqItems={FAQ_ITEMS} />
+        <ReviewsAndFaq faqItems={FAQ_ITEMS} />
       </main>
 
       <Footer />

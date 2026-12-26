@@ -1,32 +1,34 @@
 import { useState } from 'react';
-import creatine200Img from '../assets/images/creatine-200-mesh.jpg';
-import creatineProImg from '../assets/images/creatine-pro-reserve.jpg';
-import wheyIsolateImg from '../assets/images/whey-isolate-cfm.jpg';
-import preKineticImg from '../assets/images/pre-kinetic-clinical.jpg';
-import electrolytesImg from '../assets/images/electro-hydrate.jpg';
-import magnesiumImg from '../assets/images/magnesium-glycinate.jpg';
-import heroObsidianImg from '../assets/images/hero-creatine-obsidian.jpg';
-import heroEditorialImg from '../assets/images/editorial/01_hero_editorial_kinetix.jpg';
-import macroPowderImg from '../assets/images/editorial/02_macro_powder_200mesh.jpg';
-import athleteEditorialImg from '../assets/images/editorial/03_athlete_strength_editorial.jpg';
-import hydrationStoneImg from '../assets/images/editorial/04_lifestyle_hydration_stone.jpg';
-import recoveryNightImg from '../assets/images/editorial/05_lifestyle_recovery_night.jpg';
-import comboFamilyImg from '../assets/images/editorial/06_combo_family_pedestal.jpg';
+import onCreatineImg from '../assets/images/real/on-creatine.png';
+import muscletechCreatineImg from '../assets/images/real/muscletech-creatine.webp';
+import dymatizeCreatineImg from '../assets/images/real/dymatize-creatine.jpg';
+import onGoldWheyImg from '../assets/images/real/on-gold-whey.png';
+import dymatizeIso100Img from '../assets/images/real/dymatize-iso100.png';
+import isopureZeroCarbImg from '../assets/images/real/isopure-zero-carb.png';
+import c4OriginalImg from '../assets/images/real/c4-original.png';
+import ghostLegendImg from '../assets/images/real/ghost-legend.webp';
+import onGoldPreImg from '../assets/images/real/on-gold-preworkout.jpg';
+import electrolitBottleImg from '../assets/images/real/electrolit-bottle.png';
+import nowMagnesiumImg from '../assets/images/real/now-magnesium-glycinate.jpg';
+import nordicOmegaImg from '../assets/images/real/nordic-omega3.jpg';
+import onZmaImg from '../assets/images/real/on-zma.png';
+import comboWheyCreatineImg from '../assets/images/real/combo-whey-creatine.png';
 
 export const STUDIO_IMAGE_MAP: Record<string, string> = {
-  '/images/creatine-200-mesh.webp': creatine200Img,
-  '/images/creatine-pro-reserve.webp': creatineProImg,
-  '/images/whey-isolate-cfm.webp': wheyIsolateImg,
-  '/images/pre-kinetic-clinical.webp': preKineticImg,
-  '/images/electro-hydrate.webp': electrolytesImg,
-  '/images/magnesium-glycinate.webp': magnesiumImg,
-  '/images/hero-creatine-obsidian.webp': heroObsidianImg,
-  '/images/editorial/hero.jpg': heroEditorialImg,
-  '/images/editorial/macro-powder.jpg': macroPowderImg,
-  '/images/editorial/athlete.jpg': athleteEditorialImg,
-  '/images/editorial/hydration.jpg': hydrationStoneImg,
-  '/images/editorial/recovery-night.jpg': recoveryNightImg,
-  '/images/editorial/combo-family.jpg': comboFamilyImg,
+  '/images/real/on-creatine.png': onCreatineImg,
+  '/images/real/muscletech-creatine.webp': muscletechCreatineImg,
+  '/images/real/dymatize-creatine.jpg': dymatizeCreatineImg,
+  '/images/real/on-gold-whey.png': onGoldWheyImg,
+  '/images/real/dymatize-iso100.png': dymatizeIso100Img,
+  '/images/real/isopure-zero-carb.png': isopureZeroCarbImg,
+  '/images/real/c4-original.png': c4OriginalImg,
+  '/images/real/ghost-legend.webp': ghostLegendImg,
+  '/images/real/on-gold-preworkout.jpg': onGoldPreImg,
+  '/images/real/electrolit-bottle.png': electrolitBottleImg,
+  '/images/real/now-magnesium-glycinate.jpg': nowMagnesiumImg,
+  '/images/real/nordic-omega3.jpg': nordicOmegaImg,
+  '/images/real/on-zma.png': onZmaImg,
+  '/images/real/combo-whey-creatine.png': comboWheyCreatineImg,
 };
 
 interface ProductVisualProps {
@@ -43,7 +45,7 @@ export function ProductVisual({
   src,
   alt,
   label,
-  sizeLabel = '500g',
+  sizeLabel = '',
   className = '',
   priority = false,
   imageClassName = '',
@@ -60,7 +62,8 @@ export function ProductVisual({
         aria-label={alt}
       >
         <span className="font-mono uppercase">
-          {label} · {sizeLabel}
+          {label}
+          {sizeLabel ? ` · ${sizeLabel}` : ''}
         </span>
       </div>
     );
@@ -75,7 +78,7 @@ export function ProductVisual({
         loading={priority ? 'eager' : 'lazy'}
         onLoad={() => setLoaded(true)}
         onError={() => setHasError(true)}
-        className={`h-full w-full object-cover object-center transition-[transform,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`h-full w-full object-contain object-center mix-blend-multiply transition-[transform,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           loaded ? 'opacity-100' : 'opacity-0'
         } ${imageClassName}`}
       />

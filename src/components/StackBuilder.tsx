@@ -24,40 +24,42 @@ interface PresetCombo {
 
 const PRESET_COMBOS: PresetCombo[] = [
   {
-    id: 'performance-total',
-    tag: 'MÁS ELEGIDO · 3 PRODUCTOS',
-    name: 'Combo Performance Total',
+    id: 'masa-fuerza',
+    tag: 'MÁS VENDIDO · 3 PRODUCTOS',
+    name: 'Combo Masa & Fuerza Total',
     discountLabel: '−15%',
     discountRate: 0.15,
-    summary: 'Creatina 200 Mesh 500g + Whey Isolate CFM 1kg + Electro-Hydrate 300g',
+    summary:
+      'ON Gold Standard 100% Whey (5 lb) + ON Micronized Creatine (300g) + NOW Magnesio Glicinato',
     items: [
-      { productId: 'creatine-monohydrate-200', preferredSize: '500g' },
-      { productId: 'whey-isolate-cfm', preferredSize: '1kg' },
-      { productId: 'electro-hydrate-tropical', preferredSize: '300g' },
+      { productId: 'on-gold-standard-whey', preferredSize: '5 lb' },
+      { productId: 'on-micronized-creatine', preferredSize: '300g' },
+      { productId: 'now-magnesium-glycinate', preferredSize: '60 caps' },
     ],
   },
   {
-    id: 'despegue-fuerza',
-    tag: 'ENTRENO INTENSO · 2 PRODUCTOS',
-    name: 'Combo Despegue Fuerza',
+    id: 'definicion-energia',
+    tag: 'DEFINICIÓN & RENDIMIENTO · 2 PRODUCTOS',
+    name: 'Combo Definición & Energía',
     discountLabel: '−10%',
     discountRate: 0.1,
-    summary: 'Creatina 200 Mesh 500g + Pre-Kinetic Fórmula Clínica 300g',
+    summary: 'Dymatize ISO100 Hydrolyzed (1.6 lb) + Ghost Legend V4 Pre-Workout (30 serv)',
     items: [
-      { productId: 'creatine-monohydrate-200', preferredSize: '500g' },
-      { productId: 'pre-kinetic-clinical', preferredSize: '300g' },
+      { productId: 'dymatize-iso100', preferredSize: '1.6 lb' },
+      { productId: 'ghost-legend-v4', preferredSize: '30 serv' },
     ],
   },
   {
-    id: 'recuperacion-nocturna',
-    tag: 'HIDRATACIÓN & SUEÑO · 2 PRODUCTOS',
-    name: 'Combo Recuperación RD',
-    discountLabel: '−10%',
-    discountRate: 0.1,
-    summary: 'Electro-Hydrate Na+K+Mg 300g + Magnesio Glicinato 400mg (60 caps)',
+    id: 'recuperacion-nutricionista',
+    tag: 'RECUPERACIÓN RÁPIDA · 3 PRODUCTOS',
+    name: 'Combo Recuperación & Sueño',
+    discountLabel: '−15%',
+    discountRate: 0.15,
+    summary: 'NOW Bisglicinato de Magnesio + Nordic Naturals Ultimate Omega + ON ZMA (90 caps)',
     items: [
-      { productId: 'electro-hydrate-tropical', preferredSize: '300g' },
-      { productId: 'magnesium-glycinate', preferredSize: '60 caps' },
+      { productId: 'now-magnesium-glycinate', preferredSize: '60 caps' },
+      { productId: 'nordic-ultimate-omega', preferredSize: '60 caps' },
+      { productId: 'on-zma-recovery', preferredSize: '90 caps' },
     ],
   },
 ];
@@ -72,28 +74,22 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
   const [customOpen, setCustomOpen] = useState(false);
 
   const creatineOptions = products.filter((p) => p.category === 'Creatina');
-  const performanceOptions = products.filter(
-    (p) => p.category === 'Pre-entreno' || p.category === 'Proteína'
+  const proteinOrPreOptions = products.filter(
+    (p) => p.category === 'Proteína' || p.category === 'Pre-entreno'
   );
-  const recoveryOptions = products.filter(
-    (p) => p.category === 'Recuperación' || p.category === 'Proteína'
-  );
+  const recoveryOptions = products.filter((p) => p.category === 'Recuperación');
 
   const defaultCreatine = creatineOptions[0]!;
-  const defaultPerformance =
-    performanceOptions.find((p) => p.category === 'Pre-entreno') ?? performanceOptions[0]!;
-  const defaultRecovery =
-    recoveryOptions.find((p) => p.category === 'Recuperación') ?? recoveryOptions[0]!;
+  const defaultProtein = proteinOrPreOptions[0]!;
+  const defaultRecovery = recoveryOptions[0]!;
 
   const [step1, setStep1] = useState<StepSelection>({
     productId: defaultCreatine.id,
-    variantId:
-      defaultCreatine.variants.find((v) => v.sizeLabel === '500g')?.id ??
-      defaultCreatine.variants[0]!.id,
+    variantId: defaultCreatine.variants[0]!.id,
   });
   const [step2, setStep2] = useState<StepSelection>({
-    productId: defaultPerformance.id,
-    variantId: defaultPerformance.variants[0]!.id,
+    productId: defaultProtein.id,
+    variantId: defaultProtein.variants[0]!.id,
   });
   const [step3, setStep3] = useState<StepSelection>({
     productId: defaultRecovery.id,
@@ -187,45 +183,54 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
       setter({ productId: null, variantId: '' });
       return;
     }
-    const preferred = product.variants.find((v) => v.sizeLabel === '500g') ?? product.variants[0]!;
-    setter({ productId: product.id, variantId: preferred.id });
+    setter({ productId: product.id, variantId: product.variants[0]!.id });
   };
 
   return (
     <section id="stack" className="border-t border-[#E4DFD4] bg-[#EAE5DA] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col gap-4 border-b border-[#DDD7CB] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#B85A34] uppercase">
-              03 / Combos por Protocolo
+            <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#B85A34] uppercase">
+              03 / Combos &amp; Ahorro
             </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.035em] text-[#161513] sm:text-[38px] sm:leading-[1.08]">
-              Combina y ahorra{' '}
+            <h2 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#161513] sm:text-[38px] sm:leading-[1.08]">
+              Lleva tu combo y ahorra{' '}
               <span className="kx-serif font-normal text-[#B85A34]">hasta 15%.</span>
             </h2>
           </div>
-          <p className="max-w-[40ch] text-sm leading-relaxed text-[#57534E]">
-            Fórmulas sin ingredientes duplicados. Elige un combo listo en un clic o arma tu propio
-            stack de 2 o 3 fases.
+          <p className="max-w-[42ch] text-sm leading-relaxed text-[#57534E]">
+            Combos listos de proteína, creatina, pre-entreno y recuperación con descuento automático
+            y envío gratis en República Dominicana.
           </p>
         </div>
 
-        {/* Split: Editorial Still Life Left + 3 One-Click Preset Combos Right */}
+        {/* Split: Real Whey + Creatine Combo Photo Left + 3 One-Click Combos Right */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-          <div className="relative overflow-hidden rounded-2xl border border-[#DDD7CB] bg-[#F5F2EB] lg:col-span-5">
-            <ProductVisual
-              src="/images/editorial/combo-family.jpg"
-              alt="Familia de suplementos KINETIX sobre piedra caliza natural"
-              label="Combos KINETIX"
-              className="h-full min-h-[340px] w-full"
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#161513]/75 via-[#161513]/25 to-transparent p-6 text-[#F5F2EB]">
-              <p className="font-mono text-[10.5px] tracking-[0.12em] text-[#F5F2EB]/80 uppercase">
-                SINERGIA COMPLETA
+          <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DDD7CB] bg-[#F5F2EB] p-6 lg:col-span-5">
+            <div className="flex items-center justify-between font-mono text-[11px] text-[#57534E]">
+              <span className="rounded-full bg-[#FFFFFF] px-3 py-1 font-semibold text-[#161513]">
+                COMBOS ORIGINALES
+              </span>
+              <span className="font-semibold text-[#B85A34]">HASTA −15%</span>
+            </div>
+
+            <div className="my-4 flex flex-1 items-center justify-center">
+              <ProductVisual
+                src="/images/real/combo-whey-creatine.png"
+                alt="Combo real de proteína Whey Isolate, creatina y shaker"
+                label="Combo Proteína + Creatina"
+                className="aspect-square w-full max-w-[360px] bg-transparent p-2"
+              />
+            </div>
+
+            <div className="rounded-xl border border-[#DDD7CB] bg-[#FFFFFF] p-4">
+              <p className="font-mono text-[10.5px] tracking-[0.1em] text-[#B85A34] uppercase">
+                AHORRO AUTOMÁTICO EN BOLSA
               </p>
-              <p className="mt-1 text-lg font-semibold tracking-[-0.02em]">
-                2 fases −10% · 3 fases −15% + Envío gratis RD
+              <p className="mt-1 text-sm font-semibold text-[#161513]">
+                2 productos −10% · 3 productos −15% + Envío gratis RD
               </p>
             </div>
           </div>
@@ -253,15 +258,14 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                     <p className="mt-1 text-xs leading-relaxed text-[#57534E]">{preset.summary}</p>
 
                     <div className="mt-3 flex items-center gap-2">
-                      <div className="flex -space-x-2">
+                      <div className="flex -space-x-1.5">
                         {preset.entries.map((entry) => (
                           <ProductVisual
                             key={entry.product.id}
                             src={entry.product.image}
                             alt={entry.product.name}
                             label={entry.product.name}
-                            className="h-9 w-9 rounded-lg border border-[#E4DFD4] bg-[#F5F2EB] p-0.5"
-                            imageClassName="!object-contain"
+                            className="h-10 w-10 rounded-lg border border-[#E4DFD4] bg-[#F5F2EB] p-1"
                           />
                         ))}
                       </div>
@@ -311,7 +315,7 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
           </div>
         </div>
 
-        {/* Collapsible Custom Stack Builder (for power users, zero clutter by default) */}
+        {/* Collapsible Custom Combo Builder */}
         <div className="mt-8 overflow-hidden rounded-2xl border border-[#DDD7CB] bg-[#F5F2EB]">
           <button
             type="button"
@@ -321,10 +325,11 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
           >
             <div>
               <p className="text-sm font-semibold text-[#161513]">
-                ¿Prefieres armar tu propio stack personalizado?
+                ¿Prefieres armar tu propio combo personalizado?
               </p>
               <p className="mt-0.5 text-xs text-[#57534E]">
-                Elige 2 o 3 productos a tu medida con el mismo descuento automático (−10% / −15%).
+                Elige 2 o 3 productos de tu marca favorita con el mismo descuento automático (−10% /
+                −15%).
               </p>
             </div>
             <span
@@ -343,7 +348,7 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                   {[
                     {
                       code: '01',
-                      title: 'Base: Creatina',
+                      title: 'Creatina Monohidratada',
                       optional: false,
                       options: creatineOptions,
                       selection: step1,
@@ -351,15 +356,15 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                     },
                     {
                       code: '02',
-                      title: 'Pre-entreno o Proteína',
+                      title: 'Proteína o Pre-entreno',
                       optional: true,
-                      options: performanceOptions,
+                      options: proteinOrPreOptions,
                       selection: step2,
                       setSelection: setStep2,
                     },
                     {
                       code: '03',
-                      title: 'Hidratación o Descanso',
+                      title: 'Recuperación Rápida (Cápsulas)',
                       optional: true,
                       options: recoveryOptions,
                       selection: step3,
@@ -381,45 +386,39 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                           </button>
                         )}
                       </div>
-                      <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                         {phase.options.map((product) => {
                           const selected = phase.selection.productId === product.id;
                           const variant = selected
                             ? product.variants.find((v) => v.id === phase.selection.variantId) ??
                               product.variants[0]!
-                            : product.variants.find((v) => v.sizeLabel === '500g') ??
-                              product.variants[0]!;
+                            : product.variants[0]!;
                           return (
-                            <div
+                            <button
                               key={product.id}
-                              className={`rounded-xl border p-3 transition-colors ${
+                              type="button"
+                              onClick={() => handleSelectCustom(phase.setSelection, product)}
+                              className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${
                                 selected
                                   ? 'border-[#161513] bg-[#FFFFFF]'
                                   : 'border-[#DDD7CB] bg-[#FFFFFF]/65 hover:border-[#161513]/35'
                               }`}
                             >
-                              <button
-                                type="button"
-                                onClick={() => handleSelectCustom(phase.setSelection, product)}
-                                className="flex w-full items-center gap-3 text-left"
-                              >
-                                <ProductVisual
-                                  src={product.image}
-                                  alt={product.name}
-                                  label={product.name}
-                                  className="h-12 w-12 shrink-0 rounded-lg border border-[#ECE7DC] bg-[#F5F2EB] p-0.5"
-                                  imageClassName="!object-contain"
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-xs font-semibold text-[#161513]">
-                                    {product.name}
-                                  </p>
-                                  <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#57534E]">
-                                    {variant.sizeLabel} · {formatDop(variant.priceDop)}
-                                  </p>
-                                </div>
-                              </button>
-                            </div>
+                              <ProductVisual
+                                src={product.image}
+                                alt={product.name}
+                                label={product.name}
+                                className="h-11 w-11 shrink-0 rounded-lg border border-[#ECE7DC] bg-[#F5F2EB] p-1"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-xs font-semibold text-[#161513]">
+                                  {product.name}
+                                </p>
+                                <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#57534E]">
+                                  {variant.sizeLabel} · {formatDop(variant.priceDop)}
+                                </p>
+                              </div>
+                            </button>
                           );
                         })}
                       </div>
@@ -431,7 +430,7 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                 <div className="flex flex-col justify-between rounded-xl border border-[#DDD7CB] bg-[#FFFFFF] p-5 lg:col-span-4">
                   <div>
                     <div className="flex items-center justify-between font-mono text-[11px] text-[#57534E]">
-                      <span>TU STACK</span>
+                      <span>TU COMBO</span>
                       <span className="rounded-full bg-[#161513] px-2.5 py-0.5 text-[#F5F2EB]">
                         {customCount} / 3
                       </span>
@@ -481,8 +480,8 @@ export function StackBuilder({ products, onAddStackToCart }: StackBuilderProps) 
                       {customCount < 2
                         ? 'Elige al menos 2 productos'
                         : customAdded
-                          ? 'Stack añadido a tu bolsa'
-                          : `Añadir stack (−${Math.round(customRate * 100)}%)`}
+                          ? 'Combo añadido a tu bolsa'
+                          : `Añadir combo (−${Math.round(customRate * 100)}%)`}
                     </button>
                   </div>
                 </div>

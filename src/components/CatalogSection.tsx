@@ -120,11 +120,11 @@ export function CatalogSection({
         <div className="flex flex-col gap-6 border-b border-[#EAE5DA] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#B85A34] uppercase">
-              02 / Catálogo Esencial · 6 Fórmulas
+              02 / Catálogo Original · {products.length} Productos
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#161513] sm:text-[38px] sm:leading-[1.08]">
-              Fórmulas esenciales,{' '}
-              <span className="kx-serif font-normal text-[#B85A34]">cero rellenos.</span>
+              Marcas top,{' '}
+              <span className="kx-serif font-normal text-[#B85A34]">100% originales.</span>
             </h2>
           </div>
 
@@ -305,8 +305,8 @@ export function CatalogSection({
                         })}
                       </div>
                     ) : (
-                      <p className="mt-2.5 h-7 leading-7 font-mono text-[11px] text-[#78716C]">
-                        Sin sabor · fórmula pura
+                      <p className="mt-2.5 h-7 truncate leading-7 font-mono text-[11px] text-[#78716C]">
+                        {product.flavors[0]} · {product.servingSize}
                       </p>
                     )}
 
