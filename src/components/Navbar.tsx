@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
-import { useScrollProgress } from '../utils/motion';
 
 interface NavbarProps {
   cartCount: number;
@@ -60,7 +59,6 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
   const [impactKey, setImpactKey] = useState(0);
   const previousCount = useRef(cartCount);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const scrollProgress = useScrollProgress();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -241,17 +239,6 @@ export function Navbar({ cartCount, comboTierDiscount, onOpenCart }: NavbarProps
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
-        </div>
-
-        {/* GPU Scroll Reading Progress Hairline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-transparent"
-        >
-          <div
-            style={{ transform: `scaleX(${scrollProgress.toFixed(4)})` }}
-            className="h-full w-full origin-left bg-[#C8FF00] will-change-transform"
-          />
         </div>
       </div>
 

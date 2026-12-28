@@ -1,11 +1,10 @@
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { Product, ProductVariant } from '../types/store';
 import { formatDop } from '../utils/format';
 import {
   launchFlyToCart,
   useMagnetic,
-  useParallax,
   useVelocityMarquee,
 } from '../utils/motion';
 import { ProductVisual, STUDIO_IMAGE_MAP } from './ProductVisual';
@@ -31,12 +30,9 @@ const MARQUEE_ITEMS = [
 export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
   const defaultVariant = flagshipProduct.variants[0]!;
   const [justAdded, setJustAdded] = useState(false);
-  const stageRef = useRef<HTMLDivElement>(null);
   const bottleRef = useRef<HTMLDivElement>(null);
-  const [pointer, setPointer] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const primaryMagnetic = useMagnetic<HTMLAnchorElement>(5);
-  const parallaxRef = useParallax<HTMLDivElement>(14);
   const { trackRef, setPaused } = useVelocityMarquee(52);
 
   if (!defaultVariant) return null;
@@ -48,18 +44,6 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1500);
   };
-
-  const handleStageMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    setPointer({ x: nx, y: ny });
-  };
-
-  const handleStageLeave = () => setPointer({ x: 0, y: 0 });
 
   return (
     <section id="inicio" className="relative overflow-hidden bg-[#080A0D] text-[#F4F5F7]">
@@ -73,23 +57,8 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
         </span>
       </div>
 
-      {/* Subtle Ambient Radial Studio Light behind right product stage */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-[8%] h-[460px] w-[460px] -translate-y-1/2 rounded-full bg-white/[0.045] blur-[120px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[55%] right-[16%] h-[280px] w-[280px] -translate-y-1/2 rounded-full bg-[#C8FF00]/[0.05] blur-[100px]"
-      />
-
       {/* Open Cinematic Hero Stage (zero card box, zero text bloat) */}
-      <div
-        ref={stageRef}
-        onMouseMove={handleStageMove}
-        onMouseLeave={handleStageLeave}
-        className="relative mx-auto max-w-[1280px] px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-20 lg:px-8 lg:pt-20 lg:pb-24"
-      >
+      <div className="relative mx-auto max-w-[1280px] px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-20 lg:px-8 lg:pt-20 lg:pb-24">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Left Column: Monumental 2-Line Headline + 1-Line Copy + 2 Clean CTAs */}
           <div className="lg:col-span-7">
@@ -141,100 +110,108 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
             </div>
           </div>
 
-          {/* Right Column: Open Floating Creatine + Preserved Original Badges Orbiting Around It */}
+          {/* Right Column: Clean Grounded Creatine Physically Seated on Matte Obsidian Studio Floor */}
           <div className="flex flex-col items-center lg:col-span-5">
-            <div className="relative flex w-full max-w-[450px] items-center justify-center py-9 sm:py-10">
-              {/* Soft Studio Ground Shadow */}
+            <div className="relative flex w-full max-w-[520px] flex-col items-center pt-4 pb-10 sm:pt-6 sm:pb-12">
+              {/* Studio Floor Horizon Hairline (subtle wall-to-floor plane separation behind tub) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-4 left-1/2 h-10 w-56 -translate-x-1/2 rounded-full bg-black/80 blur-2xl"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 28%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.08) 72%, transparent 100%)',
+                }}
+                className="pointer-events-none absolute right-[-18%] bottom-[58px] left-[-18%] h-px sm:bottom-[64px]"
               />
 
-              {/* Bottle Cutout with Load Focus Reveal + Levitation + Subtle Scroll/Pointer Depth */}
+              {/* Perspective Matte Floor Surface extending downward from the horizon */}
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.012) 48%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(90deg, transparent 0%, black 22%, black 78%, transparent 100%)',
+                  WebkitMaskImage:
+                    'linear-gradient(90deg, transparent 0%, black 22%, black 78%, transparent 100%)',
+                }}
+                className="pointer-events-none absolute right-[-22%] bottom-0 left-[-22%] h-[58px] sm:h-[64px]"
+              />
+
+              {/* Flattened Overhead Key-Light Pool Resting ON the Floor Surface */}
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 50% 44% at 50% 46%, rgba(242, 246, 252, 0.28) 0%, rgba(210, 218, 230, 0.14) 36%, rgba(165, 175, 190, 0.045) 62%, transparent 78%)',
+                }}
+                className="pointer-events-none absolute bottom-[6px] left-1/2 h-[108px] w-[580px] max-w-[145%] -translate-x-1/2 sm:bottom-[8px] sm:h-[118px] sm:w-[640px]"
+              />
+
+              {/* Bottle + Tightly Coupled Contact Occlusion & Matte Reflection */}
               <div
                 ref={bottleRef}
-                className="relative z-10 w-full max-w-[235px] sm:max-w-[285px]"
+                className="relative z-10 w-[230px] sm:w-[278px]"
               >
-                <div ref={parallaxRef} className="will-change-transform">
-                  <div
-                    style={{
-                      transform: `translate3d(${(pointer.x * 6).toFixed(1)}px, ${(pointer.y * 5).toFixed(1)}px, 0)`,
-                    }}
-                    className="transition-transform duration-300 ease-out"
-                  >
-                    <div className="kx-bottle-reveal">
-                      <div className="kx-float">
-                        <ProductVisual
-                          src={flagshipProduct.image}
-                          alt="Optimum Nutrition Micronized Creatine Monohydrate"
-                          label={flagshipProduct.name}
-                          priority
-                          className="aspect-square w-full bg-transparent drop-shadow-[0_28px_38px_rgba(0,0,0,0.8)]"
-                        />
-                      </div>
-                    </div>
-                  </div>
+                {/* Wide Soft Cast Floor Shadow carved into the lit floor pool */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-[11px] left-1/2 z-0 h-[24px] w-[112%] -translate-x-1/2 rounded-full bg-black/92 blur-[11px]"
+                />
+
+                {/* Razor-Tight Ambient Occlusion Seam directly hugging the tub base */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-[3px] left-1/2 z-[1] h-[10px] w-[76%] -translate-x-1/2 rounded-full bg-black blur-[2.5px]"
+                />
+
+                {/* Subtle Matte Surface Bounce Reflection of the actual bottom of the tub */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    maskImage:
+                      'linear-gradient(to bottom, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.08) 45%, transparent 82%)',
+                    WebkitMaskImage:
+                      'linear-gradient(to bottom, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.08) 45%, transparent 82%)',
+                  }}
+                  className="pointer-events-none absolute top-[calc(100%-6px)] left-1/2 z-[1] flex h-[48px] w-[86%] -translate-x-1/2 items-start overflow-hidden opacity-45 blur-[2.5px]"
+                >
+                  <img
+                    src={STUDIO_IMAGE_MAP[flagshipProduct.image] ?? flagshipProduct.image}
+                    alt=""
+                    className="h-auto w-full shrink-0 -scale-y-100 object-contain"
+                  />
                 </div>
-              </div>
 
-              {/* Preserved Original Badges — Cleanly Orbiting Around the Jar (zero label overlap) */}
-              <div
-                style={{
-                  transform: `translate3d(${(pointer.x * 11).toFixed(1)}px, ${(pointer.y * 9).toFixed(1)}px, 0)`,
-                }}
-                className="pointer-events-none absolute inset-0 z-20 transition-transform duration-300 ease-out"
-              >
-                {/* 1. TOP #1 FUERZA (exact preserved Blaze solid pill) */}
-                <span
-                  style={{ animationDelay: '360ms' }}
-                  className="kx-badge-reveal absolute top-1 left-2 inline-flex items-center rounded-full bg-[#FF441F] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.06em] text-white uppercase shadow-lg sm:top-2 sm:left-4 sm:text-[10.5px]"
-                >
-                  TOP #1 FUERZA
-                </span>
-
-                {/* 2. ORIGINAL USA (exact preserved Volt + ShieldCheck design — clear of USNews badge) */}
-                <span
-                  style={{ animationDelay: '430ms' }}
-                  className="kx-badge-reveal absolute top-1 right-1 inline-flex items-center gap-1 rounded-lg border border-white/12 bg-[#0B0D10]/85 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#C8FF00] backdrop-blur-sm sm:top-2 sm:right-2 sm:text-[11px]"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  ORIGINAL USA
-                </span>
-
-                {/* 3. 5G PURA / SCOOP (exact preserved dark obsidian bordered tag) */}
-                <span
-                  style={{ animationDelay: '500ms' }}
-                  className="kx-badge-reveal absolute bottom-16 left-0 rounded-lg border border-white/12 bg-[#0B0D10]/90 px-2.5 py-1 font-mono text-[10px] font-bold text-[#F4F5F7] backdrop-blur-sm sm:bottom-20 sm:left-0"
-                >
-                  5G PURA / SCOOP
-                </span>
-
-                {/* 4. COMBÍNALA −15% (exact preserved Volt-bordered obsidian tag) */}
-                <span
-                  style={{ animationDelay: '570ms' }}
-                  className="kx-badge-reveal absolute right-0 bottom-7 rounded-lg border border-[#C8FF00]/35 bg-[#0B0D10]/90 px-2.5 py-1 font-mono text-[10px] font-bold text-[#C8FF00] backdrop-blur-sm sm:right-1 sm:bottom-9"
-                >
-                  COMBÍNALA −15%
-                </span>
+                {/* Clean Grounded Creatine Cutout (zero floating, zero stickers) */}
+                <div className="kx-bottle-reveal relative z-10">
+                  <ProductVisual
+                    src={flagshipProduct.image}
+                    alt="Optimum Nutrition Micronized Creatine Monohydrate"
+                    label={flagshipProduct.name}
+                    priority
+                    className="w-full bg-transparent"
+                    imageClassName="object-bottom"
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Minimal Centered Caption & Quick-Add Pill Underneath Bottle */}
+            {/* Minimal Centered Caption & Quick-Add Pill Underneath Floor */}
             <div
-              className="kx-hero-rise mt-1 flex flex-col items-center text-center"
-              style={{ animationDelay: '460ms' }}
+              className="kx-hero-rise mt-2 flex flex-col items-center text-center"
+              style={{ animationDelay: '420ms' }}
             >
               <p className="text-sm font-semibold tracking-[-0.01em] text-[#F4F5F7]">
                 ON Micronized Creatine
               </p>
-              <p className="mt-0.5 font-mono text-xs text-[#8D94A2]">
+              <p className="mt-0.5 text-xs text-[#8D94A2] tabular-nums">
                 {defaultVariant.sizeLabel} · {defaultVariant.servings} servicios
               </p>
 
               <button
                 type="button"
                 onClick={handleQuickAdd}
-                className={`mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full border px-5 font-mono text-xs font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.95] ${
+                className={`mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full border px-5 text-xs font-bold tabular-nums transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.95] ${
                   justAdded
                     ? 'border-[#C8FF00] bg-[#C8FF00] text-[#0B0D10]'
                     : 'border-white/16 bg-white/[0.06] text-[#F4F5F7] hover:border-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#0B0D10]'
