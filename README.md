@@ -1,43 +1,54 @@
 <div align="center">
-  <img src="public/og-image.jpg" alt="KINETIX — Suplementos Originales & Combos en RD" width="100%" />
 
-  <br />
-  <br />
+<img src="docs/preview-hero.png" alt="KINETIX Pro Max — Hero Obsidian y Galería Mineral" width="100%" />
 
-  <a href="https://inetix.vercel.app/">
-    <img src="https://img.shields.io/badge/LIVE_DEMO-inetix.vercel.app-C8FF00?style=for-the-badge&logo=vercel&logoColor=0B0D10&labelColor=0B0D10" alt="Ver KINETIX en vivo" />
-  </a>
-  <img src="https://img.shields.io/badge/React-19-0B0D10?style=for-the-badge&logo=react&logoColor=C8FF00" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-5.8-0B0D10?style=for-the-badge&logo=typescript&logoColor=C8FF00" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-4-0B0D10?style=for-the-badge&logo=tailwindcss&logoColor=C8FF00" alt="Tailwind CSS 4" />
-  <img src="https://img.shields.io/badge/Security-CSP_%2B_HSTS-0B0D10?style=for-the-badge&logo=shield&logoColor=C8FF00" alt="CSP & HSTS" />
+# KINETIX · Pro Max (`v1`)
+
+**Tienda D2C Flagship de Suplementación Deportiva en República Dominicana**  
+Dirección visual **Obsidian & Mineral Gallery Showroom** (`#080A0D` · `#F6F6F3` · Volt `#C8FF00` `<1%`)
+
+[![React 19](https://img.shields.io/badge/React-19-080A0D?style=for-the-badge&logo=react&logoColor=C8FF00)](https://react.dev/)
+[![Vite 6](https://img.shields.io/badge/Vite-6-080A0D?style=for-the-badge&logo=vite&logoColor=C8FF00)](https://vitejs.dev/)
+[![TypeScript 5](https://img.shields.io/badge/TypeScript-5-080A0D?style=for-the-badge&logo=typescript&logoColor=C8FF00)](https://www.typescriptlang.org/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-080A0D?style=for-the-badge&logo=tailwindcss&logoColor=C8FF00)](https://tailwindcss.com/)
+[![Vercel](https://img.shields.io/badge/Deploy-Vercel-080A0D?style=for-the-badge&logo=vercel&logoColor=F6F6F3)](https://vercel.com/)
+
 </div>
 
 ---
 
-## KINETIX — Tienda Multi-Marca de Suplementación Deportiva (RD)
+## Vitrina Real · Catálogo Mineral Gallery & Móvil
 
-E-commerce **Street-Performance Urbano** enfocado en conversión rápida para República Dominicana: catálogo multi-marca 100 % original, sinergia en vivo entre **Catálogo y Combos (−10 % / −15 %)**, suscripción mensual, cupón `KINETIX10` y checkout directo por formulario o WhatsApp.
+<table>
+  <tr>
+    <td width="72%" valign="top">
+      <img src="docs/preview-catalog.png" alt="Catálogo Mineral Gallery — Flagship col-span-2 y Riel de Stack" width="100%" />
+    </td>
+    <td width="28%" valign="top">
+      <img src="docs/preview-mobile.png" alt="Vista móvil 390px KINETIX Pro Max" width="100%" />
+    </td>
+  </tr>
+</table>
 
-### Funcionalidades Clave
-- **Hero Urbano + Marquee Reactivo:** Tarjeta de producto con inclinación 3D, spotlight por cursor, micro-parallax vertical y ticker de marcas acelerado por la velocidad del scroll.
-- **Filtro por Objetivo:** Acceso en 1 clic por meta (*Fuerza y Masa*, *Energía y Foco*, *Hidratación*, *Descanso y Sueño*).
-- **Catálogo Multi-Marca (12 SKUs reales):** *Optimum Nutrition*, *MuscleTech*, *Dymatize*, *Isopure*, *Ghost Legend V4*, *Cellucor C4*, *NOW Foods* y *Nordic Naturals*, con selectores deslizantes de tamaño, precio odómetro animado y **vuelo físico al carrito (Fly-to-Bag)**.
-- **Sinergia Catálogo ↔ Combos:** Barra de progreso en tiempo real (`2 prod −10%` · `3 prod −15% + Envío Gratis RD`), dock flotante inferior, 3 combos listos y mezclador personalizado `1 + 1 + 1`.
-- **Bolsa Lateral & Checkout RD:** Envío gratis desde `RD$3,500`, cupón `KINETIX10`, upsell en 1 clic, pago contra entrega o transferencia y envío de orden estructurada a WhatsApp.
+---
 
-### Blindaje de Producción & Multi-Dispositivo
-| Área | Implementación |
-| --- | --- |
-| **Seguridad HTTP** | `Content-Security-Policy` estricta, `HSTS` (2 años + preload), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `COOP` y `Permissions-Policy` en [vercel.json](vercel.json). |
-| **SEO / Social / PWA** | Open Graph `1200×630` (`public/og-image.jpg`), Twitter Card, JSON-LD `Store`, `robots.txt`, `sitemap.xml`, `manifest.webmanifest` y `apple-touch-icon.png`. |
-| **Resiliencia & A11y** | `ErrorBoundary` de recuperación, enlace *Saltar al contenido*, `prefers-reduced-motion` y navegación completa por teclado. |
-| **Móvil, Tablet & Desktop** | Probado sin overflow horizontal en `360px`, `390px`, `768px`, `1024px`, `1440px` y `1920px`; `100dvh`, `safe-area-inset-bottom` y campos `16px` anti-zoom en iOS Safari. |
+## Arquitectura e Interacciones Destacadas
 
-### Desarrollo Local
+| Módulo | Implementación |
+|---|---|
+| **Hero Open-Stage Obsidian** | Coreografía de entrada GPU, marca de agua arquitectónica y adición directa con `Fly-to-Bag`. |
+| **Catálogo Mineral Gallery** | Malla hairline `1px` (`gap-px`), Bahía Flagship asimétrica `lg:col-span-2`, precios con odómetro animado y cálculo dinámico de `RD$/servicio`. |
+| **Riel de Telemetría de Stack** | Barra viva de 3 bahías conectada al carrito con miniaturas reales, descuentos automáticos (`−10%` / `−15%`) y barra GPU `scaleX`. |
+| **Tarjetas Adaptativas** | Cero controles muertos: SKUs de 1 solo tamaño (`Ghost Legend V4`, `ON Gold Pre`) promueven selectores de sabor con micro-swatches; escala física desde `transform-origin: bottom center`. |
+| **Dossier Técnico Slide-Over** | Panel lateral con curva iOS (`cubic-bezier(0.32, 0.72, 0, 1)`), selectores de tamaño/sabor/mensual `−15%` sincronizados en vivo y perfil nutricional. |
+| **Activos & Producción** | 12 envases reales en WebP RGBA limpios sin sellos de tienda, `ErrorBoundary`, headers de seguridad (`CSP`, `HSTS`) y soporte `prefers-reduced-motion`. |
+
+---
+
+## Desarrollo Local
+
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run lint     # tsc --noEmit
-npm run build    # Bundle de producción (~99 kB JS gzip)
+npm run dev      # Servidor local Vite
+npm run build    # Build de producción (tsc + vite build)
 ```
