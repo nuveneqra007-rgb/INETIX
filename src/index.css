@@ -467,6 +467,117 @@
   display: none;
 }
 
+/* ── Mineral Gallery Showroom — Catalog & Dossier Styles ─────────────────── */
+.kx-mineral-stage {
+  background: radial-gradient(
+    ellipse 78% 72% at 50% 42%,
+    #FBFBF9 0%,
+    #EFEFEB 68%,
+    #E9E9E4 100%
+  );
+}
+
+.kx-stage-horizon {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(196, 194, 185, 0.72) 22%,
+    rgba(196, 194, 185, 0.72) 78%,
+    transparent 100%
+  );
+}
+
+.kx-contact-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(11, 13, 16, 0.24) 0%,
+    rgba(11, 13, 16, 0.09) 46%,
+    transparent 72%
+  );
+  transition: transform 320ms var(--ease-out-strong), opacity 320ms var(--ease-out-strong);
+}
+
+.kx-bottle-physics {
+  transform-origin: bottom center;
+  transition: transform 320ms var(--ease-out-strong);
+}
+
+/* Hairline top reveal bar on hover (zero outer card jump) */
+.kx-top-rule {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-out-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .kx-top-rule,
+  .group:focus-within .kx-top-rule {
+    transform: scaleX(1);
+  }
+}
+
+/* Desktop fine-pointer "Ficha →" reveal (always visible on touch devices) */
+.kx-ficha-trigger {
+  opacity: 1;
+  transition: opacity 180ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kx-ficha-trigger {
+    opacity: 0;
+  }
+  .group:hover .kx-ficha-trigger,
+  .group:focus-within .kx-ficha-trigger,
+  .kx-ficha-trigger:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* Slide-over Dossier transitions (280ms enter / 180ms exit, iOS drawer curve) */
+@keyframes kx-dossier-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes kx-dossier-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes kx-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kx-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.kx-dossier-enter {
+  animation: kx-dossier-in 280ms var(--ease-drawer) both;
+}
+.kx-dossier-exit {
+  animation: kx-dossier-out 180ms var(--ease-drawer) both;
+}
+.kx-dossier-backdrop-enter {
+  animation: kx-backdrop-in 240ms ease-out both;
+}
+.kx-dossier-backdrop-exit {
+  animation: kx-backdrop-out 180ms ease-in both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -492,5 +603,30 @@
   }
   .kx-float {
     animation: none !important;
+  }
+  /* Catalog & Objectives: disable translations, preserve clean 160ms opacity/color transitions */
+  .kx-mineral-root *,
+  .kx-mineral-root *::before,
+  .kx-mineral-root *::after,
+  .kx-dossier-shell,
+  .kx-dossier-shell * {
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 160ms !important;
+    transition-timing-function: ease !important;
+  }
+  .kx-mineral-root .kx-bottle-physics,
+  .kx-mineral-root .kx-contact-shadow {
+    transition: opacity 160ms ease !important;
+  }
+  .kx-dossier-enter,
+  .kx-dossier-exit {
+    animation: none !important;
+    transform: none !important;
+  }
+  .kx-dossier-backdrop-enter {
+    animation: kx-backdrop-in 160ms ease both !important;
+  }
+  .kx-dossier-backdrop-exit {
+    animation: kx-backdrop-out 160ms ease both !important;
   }
 }
