@@ -1,6 +1,12 @@
 import { ArrowUpRight, Clock, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { LEGAL_DOCUMENTS, LEGAL_DOC_ORDER, type LegalDocId } from '../data/legal';
 import { WHATSAPP_PHONE } from '../utils/format';
 import { KxMark } from './Navbar';
+
+interface FooterProps {
+  onOpenLegal?: (doc: LegalDocId) => void;
+}
 
 const BUY_LINKS = [
   { href: '#catalogo', label: 'Todos los productos' },
@@ -9,11 +15,14 @@ const BUY_LINKS = [
   { href: '#stack', label: 'Armar combo a medida' },
 ] as const;
 
-const HELP_LINKS = [
+const HELP_LINKS: Array<
+  | { href: string; label: string; legalDoc?: undefined }
+  | { href: string; label: string; legalDoc: LegalDocId }
+> = [
   { href: '#faq', label: 'Preguntas frecuentes' },
   { href: '#faq', label: 'Envíos y entregas' },
-  { href: '#faq', label: 'Garantía de sellado' },
-] as const;
+  { href: '#devoluciones', label: 'Devoluciones y garantía', legalDoc: 'devoluciones' },
+];
 
 const RD_COVERAGE_ZONES = [
   {
@@ -36,10 +45,16 @@ const RD_COVERAGE_ZONES = [
 
 const PAYMENT_METHODS = ['Contra entrega', 'Popular', 'BHD', 'Banreservas'] as const;
 
-export function Footer() {
+export function Footer({ onOpenLegal }: FooterProps) {
   const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
     'Hola KINETIX, quiero asesoría para mi pedido de suplementos.'
   )}`;
+
+  const handleLegalClick = (event: MouseEvent<HTMLAnchorElement>, doc: LegalDocId) => {
+    if (!onOpenLegal) return;
+    event.preventDefault();
+    onOpenLegal(doc);
+  };
 
   return (
     <footer className="relative overflow-hidden border-t border-[#1E232E] bg-[#080A0D] pt-18 text-[#9AA2B1]">
@@ -113,6 +128,11 @@ export function Footer() {
                 <li key={link.label}>
                   <a
                     href={link.href}
+                    onClick={
+                      link.legalDoc
+                        ? (event) => handleLegalClick(event, link.legalDoc)
+                        : undefined
+                    }
                     className="text-[#8D94A2] transition-colors duration-150 hover:text-[#F4F5F7]"
                   >
                     {link.label}
@@ -170,10 +190,25 @@ export function Footer() {
         {/* Bottom Legal, Nutritional Notice & Accepted Payments Strip */}
         <div className="mt-14 border-t border-[#1E232E] pt-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-1.5 text-xs text-[#6E7584]">
+            <div className="space-y-2.5 text-xs text-[#6E7584]">
               <p className="tabular-nums text-[#8D94A2]">
                 © {new Date().getFullYear()} KINETIX RD · Todos los derechos reservados.
               </p>
+              <nav aria-label="Enlaces legales" className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                {LEGAL_DOC_ORDER.map((docId) => {
+                  const legalDoc = LEGAL_DOCUMENTS[docId];
+                  return (
+                    <a
+                      key={docId}
+                      href={legalDoc.hash}
+                      onClick={(event) => handleLegalClick(event, docId)}
+                      className="text-xs font-medium text-[#9AA2B1] transition-colors duration-150 hover:text-[#F4F5F7]"
+                    >
+                      {legalDoc.shortLabel}
+                    </a>
+                  );
+                })}
+              </nav>
               <p className="max-w-[70ch] text-[11.5px] leading-relaxed text-[#636B7B]">
                 Aviso nutricional: suplementos deportivos formulados para adultos sanos. No
                 sustituyen una alimentación balanceada ni tratamiento médico.
