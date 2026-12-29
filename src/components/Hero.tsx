@@ -53,12 +53,12 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
     <section id="inicio" className="relative overflow-hidden bg-[#060709] text-[#F4F5F7]">
       {/* Main Studio Stage (Wall + 3D Lit KINETIX Wall Relief + Full-Bleed Satin Floor) */}
       <div className="relative overflow-hidden [--kx-spot-x:50%] lg:[--kx-spot-x:68%]">
-        {/* 1. Matte Obsidian Studio Wall + Overhead Key Light Centered on T–I & Jar */}
+        {/* 1. Deep Matte Obsidian Studio Wall + Subdued Overhead Key Light */}
         <div
           aria-hidden="true"
           style={{
             background:
-              'radial-gradient(54% 62% at var(--kx-spot-x) 28%, rgba(226, 234, 248, 0.095) 0%, rgba(154, 166, 186, 0.036) 40%, transparent 72%), linear-gradient(180deg, #07080B 0%, #090B0F 54%, #06070A 100%)',
+              'radial-gradient(50% 58% at var(--kx-spot-x) 30%, rgba(210, 220, 238, 0.045) 0%, rgba(135, 146, 168, 0.016) 42%, transparent 72%), linear-gradient(180deg, #050608 0%, #07080B 56%, #040507 100%)',
           }}
           className="pointer-events-none absolute inset-0 z-0"
         />
@@ -67,13 +67,13 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
         <div
           aria-hidden="true"
           style={{ backgroundImage: STUDIO_GRAIN_SVG }}
-          className="pointer-events-none absolute inset-0 z-[1] opacity-[0.048] mix-blend-overlay"
+          className="pointer-events-none absolute inset-0 z-[1] opacity-[0.038] mix-blend-overlay"
         />
 
-        {/* 2. Sculpted 3D Beveled, Extruded & Lit KINETIX Architectural Wall Signage */}
+        {/* 2. Sculpted 3D Beveled, Extruded & Quietly Lit KINETIX Architectural Wall Signage */}
         <div
           aria-hidden="true"
-          className="kx-watermark-reveal pointer-events-none absolute inset-x-0 top-[46%] z-[2] flex items-center justify-center overflow-hidden opacity-85 select-none sm:top-[44%] lg:top-[11%] lg:opacity-100"
+          className="kx-watermark-reveal pointer-events-none absolute inset-x-0 top-[46%] z-[2] flex items-center justify-center overflow-hidden opacity-65 select-none sm:top-[44%] lg:top-[11%] lg:opacity-90"
         >
           <svg
             viewBox="0 0 1440 330"
@@ -82,34 +82,34 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
             role="presentation"
           >
             <defs>
-              {/* Directional studio spotlight across matte anodized titanium-obsidian faces:
-                  deepest charcoal behind left headline (K-I-N), peaking in brushed pewter at T-I */}
+              {/* Quiet Footer-grade obsidian-charcoal lighting across 3D anodized faces:
+                  whisper-subtle behind headline (K-I-N), softly catching key light at T-I */}
               <linearGradient id="kx-wall-face" x1="0%" y1="10%" x2="100%" y2="75%">
-                <stop offset="0%" stopColor="#0E1015" />
-                <stop offset="22%" stopColor="#14171E" />
-                <stop offset="46%" stopColor="#20252F" />
-                <stop offset="65%" stopColor="#343B48" />
-                <stop offset="76%" stopColor="#2A303B" />
-                <stop offset="92%" stopColor="#1A1E26" />
-                <stop offset="100%" stopColor="#12151B" />
+                <stop offset="0%" stopColor="#090B0E" />
+                <stop offset="24%" stopColor="#0C0E13" />
+                <stop offset="48%" stopColor="#11141B" />
+                <stop offset="66%" stopColor="#191E27" />
+                <stop offset="78%" stopColor="#141820" />
+                <stop offset="92%" stopColor="#0D1016" />
+                <stop offset="100%" stopColor="#090B0E" />
               </linearGradient>
 
-              {/* Vertical bevel shading across the letter face */}
+              {/* Soft vertical fade echoing the Footer KINETIX watermark (brighter top bevel, dissolving into dark base) */}
               <linearGradient id="kx-wall-vert" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.14" />
-                <stop offset="14%" stopColor="#FFFFFF" stopOpacity="0.02" />
-                <stop offset="76%" stopColor="#000000" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#000000" stopOpacity="0.52" />
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.075" />
+                <stop offset="18%" stopColor="#FFFFFF" stopOpacity="0.015" />
+                <stop offset="68%" stopColor="#000000" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#000000" stopOpacity="0.72" />
               </linearGradient>
 
-              {/* Razor-crisp top bevel specular metallic rim brightest above E–T–I */}
+              {/* Fine top bevel specular metallic rim (quiet, never competing with foreground copy) */}
               <linearGradient id="kx-wall-rim" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.04" />
-                <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.13" />
-                <stop offset="56%" stopColor="#FFFFFF" stopOpacity="0.34" />
-                <stop offset="69%" stopColor="#FFFFFF" stopOpacity="0.58" />
-                <stop offset="84%" stopColor="#FFFFFF" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.10" />
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.02" />
+                <stop offset="30%" stopColor="#FFFFFF" stopOpacity="0.055" />
+                <stop offset="56%" stopColor="#FFFFFF" stopOpacity="0.12" />
+                <stop offset="69%" stopColor="#FFFFFF" stopOpacity="0.21" />
+                <stop offset="85%" stopColor="#FFFFFF" stopOpacity="0.09" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.03" />
               </linearGradient>
 
               {/* Physical 3D architectural cast shadow against studio wall */}
@@ -119,18 +119,18 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
                   dy="6"
                   stdDeviation="2"
                   floodColor="#000000"
-                  floodOpacity="0.98"
+                  floodOpacity="0.96"
                 />
                 <feDropShadow
-                  dx="8"
-                  dy="20"
-                  stdDeviation="14"
+                  dx="7"
+                  dy="18"
+                  stdDeviation="13"
                   floodColor="#000000"
-                  floodOpacity="0.92"
+                  floodOpacity="0.88"
                 />
               </filter>
 
-              {/* Fine isotropic bead-blasted anodized aluminum micro-texture (zero vertical banding) */}
+              {/* Fine isotropic bead-blasted anodized aluminum micro-texture */}
               <filter id="kx-anodized-grain">
                 <feTurbulence
                   type="fractalNoise"
@@ -140,7 +140,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
                 />
                 <feColorMatrix type="saturate" values="0" in="grain" result="bw" />
                 <feComponentTransfer in="bw" result="softGrain">
-                  <feFuncA type="linear" slope="0.065" />
+                  <feFuncA type="linear" slope="0.055" />
                 </feComponentTransfer>
                 <feComposite in="softGrain" in2="SourceGraphic" operator="in" result="clipped" />
                 <feBlend in="SourceGraphic" in2="clipped" mode="overlay" />
@@ -156,7 +156,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
               fontWeight="900"
               fontSize="296"
               letterSpacing="12"
-              fill="#040507"
+              fill="#030406"
               filter="url(#kx-wall-relief)"
             >
               KINETIX
@@ -171,15 +171,15 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
               fontWeight="900"
               fontSize="296"
               letterSpacing="12"
-              fill="#0A0C10"
+              fill="#07080C"
             >
               KINETIX
             </text>
 
-            {/* Layer C: Crisp 1.8px Top Metallic Specular Bevel Rim */}
+            {/* Layer C: Subtle 1.5px Top Metallic Specular Bevel Rim */}
             <text
               x="50%"
-              y="262.1"
+              y="262.3"
               textAnchor="middle"
               fontFamily="var(--font-display), Geist, system-ui, sans-serif"
               fontWeight="900"
@@ -190,7 +190,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
               KINETIX
             </text>
 
-            {/* Layer D: Illuminated Bead-Blasted Anodized Obsidian Face */}
+            {/* Layer D: Quietly Illuminated Bead-Blasted Anodized Obsidian Face */}
             <text
               x="50%"
               y="264"
@@ -205,7 +205,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
               KINETIX
             </text>
 
-            {/* Layer E: Vertical Bevel Contour Shading Pass */}
+            {/* Layer E: Footer-Aligned Vertical Dissolution Shading Pass */}
             <text
               x="50%"
               y="264"
@@ -220,44 +220,44 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
             </text>
           </svg>
 
-          {/* Overhead Studio Spotlight Wash hitting the top bevel of T–I directly behind jar */}
+          {/* Soft Overhead Studio Rim Wash behind T–I */}
           <div
             style={{
               background:
-                'radial-gradient(ellipse 30% 42% at var(--kx-spot-x) 16%, rgba(255, 255, 255, 0.14) 0%, rgba(210, 222, 240, 0.045) 45%, transparent 74%)',
+                'radial-gradient(ellipse 28% 38% at var(--kx-spot-x) 18%, rgba(255, 255, 255, 0.05) 0%, rgba(200, 212, 232, 0.018) 46%, transparent 74%)',
             }}
             className="pointer-events-none absolute inset-0"
           />
         </div>
 
-        {/* 3. Full-Bleed Satin Anodized Obsidian Studio Floor (seamless soft horizon plane) */}
+        {/* 3. Full-Bleed Subdued Satin Obsidian Studio Floor (darker plane, high foreground contrast) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[270px] sm:h-[290px] lg:h-[268px]"
         >
-          {/* Seamless Wall-to-Floor Horizon Falloff (no hard CSS box seam) */}
+          {/* Seamless Wall-to-Floor Horizon Falloff */}
           <div
             style={{
               background:
-                'linear-gradient(180deg, transparent 0%, rgba(6, 7, 10, 0.72) 14%, rgba(26, 31, 40, 0.30) 32%, rgba(16, 19, 25, 0.42) 58%, #050608 100%)',
+                'linear-gradient(180deg, transparent 0%, rgba(4, 5, 7, 0.78) 14%, rgba(18, 21, 28, 0.22) 32%, rgba(10, 12, 16, 0.45) 58%, #040507 100%)',
             }}
             className="absolute inset-0"
           />
 
-          {/* Broad Satin Specular Pool on Floor (brightest directly under jar, washing gently left) */}
+          {/* Controlled Satin Specular Pool on Floor directly under Jar */}
           <div
             style={{
               background:
-                'radial-gradient(ellipse 52% 68% at var(--kx-spot-x) 36%, rgba(232, 238, 248, 0.21) 0%, rgba(168, 178, 194, 0.11) 36%, rgba(92, 102, 118, 0.042) 64%, transparent 88%)',
+                'radial-gradient(ellipse 46% 62% at var(--kx-spot-x) 36%, rgba(215, 224, 238, 0.115) 0%, rgba(148, 158, 176, 0.055) 38%, rgba(78, 86, 102, 0.02) 64%, transparent 88%)',
             }}
             className="absolute inset-0"
           />
 
-          {/* Soft Secondary Satin Bounce Wash under Left CTA Zone */}
+          {/* Whisper-Subtle Secondary Bounce under Left CTA Zone */}
           <div
             style={{
               background:
-                'radial-gradient(ellipse 38% 58% at 34% 40%, rgba(190, 200, 214, 0.068) 0%, transparent 72%)',
+                'radial-gradient(ellipse 34% 52% at 34% 40%, rgba(176, 186, 204, 0.028) 0%, transparent 72%)',
             }}
             className="absolute inset-0"
           />
@@ -265,7 +265,7 @@ export function Hero({ flagshipProduct, onAddToCart }: HeroProps) {
           {/* Fine Satin Anodized Floor Micro-Grain */}
           <div
             style={{ backgroundImage: STUDIO_GRAIN_SVG }}
-            className="absolute inset-0 opacity-[0.07] mix-blend-overlay"
+            className="absolute inset-0 opacity-[0.055] mix-blend-overlay"
           />
         </div>
 
